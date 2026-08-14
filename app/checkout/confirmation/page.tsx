@@ -50,7 +50,7 @@ export default function ConfirmationPage() {
           <AlertCircle aria-hidden="true" className="mx-auto mb-5 h-12 w-12 text-gold-dark" />
           <h1 className="font-display text-3xl font-bold text-walnut">We couldn&apos;t load your order</h1>
           <p role="alert" className="mt-3 text-warm-gray">
-            We could not load your order. Your confirmation is still safe; check your browser storage and try again.
+            We could not load your order. Your order details remain unchanged; try loading them again.
           </p>
           <button type="button" onClick={() => void loadOrder()} className="btn-primary mt-7">
             Try Again

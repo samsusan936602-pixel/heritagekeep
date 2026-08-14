@@ -136,6 +136,7 @@ describe("order confirmation", () => {
 
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent(/could not load your order/i);
+    expect(alert).not.toHaveTextContent(/browser|storage/i);
     expect(
       screen.queryByRole("heading", { name: /order details unavailable/i }),
     ).not.toBeInTheDocument();

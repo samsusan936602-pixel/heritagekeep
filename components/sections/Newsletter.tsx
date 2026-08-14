@@ -4,21 +4,19 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import FadeIn from "@/components/animations/FadeIn";
 import { Mail, CheckCircle } from "lucide-react";
+import { siteConfig } from "@/config/site";
 
 export default function Newsletter() {
   const [email, setEmail] = useState("");
-  const [submitted, setSubmitted] = useState(false);
+  const [requestHref, setRequestHref] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (email) {
-      // API placeholder: POST /api/newsletter
-      setSubmitted(true);
-      setTimeout(() => {
-        setSubmitted(false);
-        setEmail("");
-      }, 3000);
-    }
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedEmail) return;
+    const subject = encodeURIComponent("Preservation updates request");
+    const body = encodeURIComponent(`Please send HeritageKeep preservation updates to ${normalizedEmail}.`);
+    setRequestHref(`mailto:${siteConfig.email}?subject=${subject}&body=${body}`);
   };
 
   return (
@@ -32,36 +30,44 @@ export default function Newsletter() {
             Join Our Community
           </h2>
           <p className="text-paper/70 mb-8 max-w-xl mx-auto">
-            Subscribe for preservation tips, exclusive offers, and a 10% discount on your first order.
+            Request preservation tips, collection-care guidance, and occasional offers from our team.
           </p>
 
-          {submitted ? (
+          {requestHref ? (
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="flex items-center justify-center gap-2 text-gold text-lg"
+              role="status"
+              className="flex flex-col items-center justify-center gap-3 text-gold"
             >
-              <CheckCircle size={24} />
-              <span>Thank you for subscribing! Check your email for the discount code.</span>
+              <span className="flex items-center gap-2 text-lg">
+                <CheckCircle size={24} /> Complete your request in your email app.
+              </span>
+              <a href={requestHref} className="btn-primary">Open email app</a>
             </motion.div>
           ) : (
             <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+              <label htmlFor="updates-email" className="sr-only">Email address for updates</label>
               <input
+                id="updates-email"
                 type="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setRequestHref("");
+                }}
                 placeholder="Enter your email"
                 required
                 className="input-field flex-1"
               />
               <button type="submit" className="btn-primary whitespace-nowrap">
-                Subscribe
+                Prepare request
               </button>
             </form>
           )}
 
           <p className="text-xs text-paper/40 mt-4">
-            By subscribing, you agree to our Privacy Policy. Unsubscribe anytime.
+            Your request is sent only after you review it in your email app.
           </p>
         </FadeIn>
       </div>

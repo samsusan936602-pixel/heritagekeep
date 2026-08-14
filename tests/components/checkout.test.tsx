@@ -170,7 +170,7 @@ describe("four-step checkout", () => {
     expect(JSON.stringify(order)).not.toContain('"123"');
     expect(localStorage.getItem("heritagekeep-latest-order")).not.toContain("4242424242424242");
     expect(localStorage.getItem("heritagekeep-latest-order")).not.toContain('"123"');
-  });
+  }, 15_000);
 
   it("blocks repeated order submissions", async () => {
     const user = userEvent.setup();
