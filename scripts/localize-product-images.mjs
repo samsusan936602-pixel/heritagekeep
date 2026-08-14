@@ -1,4 +1,12 @@
-import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
+import {
+  access,
+  mkdir,
+  mkdtemp,
+  readFile,
+  rename,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -8,21 +16,79 @@ import {
   rewriteProductSource,
 } from "./product-image-utils.mjs";
 
-const repositoryRoot = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "..",
+const scriptPath = fileURLToPath(import.meta.url);
+const repositoryRoot = path.resolve(path.dirname(scriptPath), "..");
+const defaultProductSourcePath = path.join(
+  repositoryRoot,
+  "lib",
+  "data",
+  "products.ts",
 );
-const productSourcePath = path.join(repositoryRoot, "lib", "data", "products.ts");
-const productImageDirectory = path.join(
+const defaultProductImageDirectory = path.join(
   repositoryRoot,
   "public",
   "images",
   "products",
 );
-const concurrency = 6;
+const defaultConcurrency = 6;
 
-async function downloadImage(source, stagingDirectory) {
-  const response = await fetch(source, {
+async function pathExists(targetPath) {
+  try {
+    await access(targetPath);
+    return true;
+  } catch (error) {
+    if (error && typeof error === "object" && error.code === "ENOENT") {
+      return false;
+    }
+    throw error;
+  }
+}
+
+async function readExistingManifest(productImageDirectory) {
+  try {
+    const manifest = JSON.parse(
+      await readFile(path.join(productImageDirectory, "manifest.json"), "utf8"),
+    );
+    if (!Array.isArray(manifest)) {
+      throw new Error("Existing product image manifest root must be an array");
+    }
+    return manifest;
+  } catch (error) {
+    if (error && typeof error === "object" && error.code === "ENOENT") {
+      return [];
+    }
+    throw error;
+  }
+}
+
+function resolveRemoteUrls(source, existingManifest, expectedImageCount) {
+  const sourceUrls = extractRemoteImageUrls(source);
+  if (sourceUrls.length === expectedImageCount) {
+    return sourceUrls;
+  }
+
+  if (sourceUrls.length !== 0) {
+    throw new Error(
+      `Expected ${expectedImageCount} or 0 Shopify image URLs, found ${sourceUrls.length}`,
+    );
+  }
+
+  const manifestSource = existingManifest
+    .map((entry) => entry?.source)
+    .filter((value) => typeof value === "string")
+    .map((value) => JSON.stringify(value))
+    .join("\n");
+  const manifestUrls = extractRemoteImageUrls(manifestSource);
+  if (manifestUrls.length !== expectedImageCount) {
+    throw new Error(
+      `Expected ${expectedImageCount} unique manifest sources, found ${manifestUrls.length}`,
+    );
+  }
+  return manifestUrls;
+}
+
+async function downloadImage(source, stagingDirectory, fetchImpl) {
+  const response = await fetchImpl(source, {
     redirect: "follow",
     signal: AbortSignal.timeout(120_000),
     headers: { "user-agent": "HeritageKeep image localizer/1.0" },
@@ -32,8 +98,12 @@ async function downloadImage(source, stagingDirectory) {
     throw new Error(`HTTP ${response.status}`);
   }
 
-  const contentType = response.headers.get("content-type")?.split(";", 1)[0].trim();
-  if (!contentType?.toLowerCase().startsWith("image/")) {
+  const contentType = response.headers
+    .get("content-type")
+    ?.split(";", 1)[0]
+    .trim()
+    .toLowerCase();
+  if (!contentType?.startsWith("image/")) {
     throw new Error(`invalid content-type ${contentType || "<missing>"}`);
   }
 
@@ -53,7 +123,13 @@ async function downloadImage(source, stagingDirectory) {
   };
 }
 
-async function downloadAll(sources, stagingDirectory) {
+async function downloadAll(
+  sources,
+  stagingDirectory,
+  fetchImpl,
+  concurrency,
+  reportProgress,
+) {
   const results = new Array(sources.length);
   const failures = [];
   let nextIndex = 0;
@@ -64,8 +140,8 @@ async function downloadAll(sources, stagingDirectory) {
       const source = sources[index];
 
       try {
-        results[index] = await downloadImage(source, stagingDirectory);
-        process.stdout.write(`downloaded ${index + 1}/${sources.length}\r`);
+        results[index] = await downloadImage(source, stagingDirectory, fetchImpl);
+        reportProgress?.(index + 1, sources.length);
       } catch (error) {
         failures.push({ source, error });
       }
@@ -75,7 +151,6 @@ async function downloadAll(sources, stagingDirectory) {
   await Promise.all(
     Array.from({ length: Math.min(concurrency, sources.length) }, () => worker()),
   );
-  process.stdout.write("\n");
 
   if (failures.length > 0) {
     for (const { source, error } of failures) {
@@ -87,20 +162,132 @@ async function downloadAll(sources, stagingDirectory) {
   return results;
 }
 
-async function main() {
-  const source = await readFile(productSourcePath, "utf8");
-  const remoteUrls = extractRemoteImageUrls(source);
+function rewriteExistingLocalPaths(source, existingManifest, newManifest) {
+  const newPathBySource = new Map(
+    newManifest.map((entry) => [entry.source, entry.localPath]),
+  );
+  const oldToNew = new Map(
+    existingManifest
+      .filter(
+        (entry) =>
+          typeof entry?.source === "string" &&
+          typeof entry?.localPath === "string" &&
+          newPathBySource.has(entry.source),
+      )
+      .map((entry) => [entry.localPath, newPathBySource.get(entry.source)]),
+  );
 
-  if (remoteUrls.length !== 121) {
-    throw new Error(`Expected 121 unique Shopify image URLs, found ${remoteUrls.length}`);
+  return source.replace(/(["'])(.*?)\1/g, (match, quote, value) => {
+    const replacement = oldToNew.get(value);
+    return replacement ? `${quote}${replacement}${quote}` : match;
+  });
+}
+
+export async function publishLocalizedImages({
+  stagingDirectory,
+  productImageDirectory,
+  productSourcePath,
+  rewrittenSource,
+  afterImageSwap,
+}) {
+  const transactionId = path.basename(stagingDirectory);
+  const imageBackup = `${productImageDirectory}.backup-${transactionId}`;
+  const sourceBackup = `${productSourcePath}.backup-${transactionId}`;
+  const sourceTemporary = `${productSourcePath}.new-${transactionId}`;
+  let imageBackedUp = false;
+  let imageInstalled = false;
+  let sourceBackedUp = false;
+  let sourceInstalled = false;
+
+  await writeFile(sourceTemporary, rewrittenSource, "utf8");
+
+  try {
+    if (await pathExists(productImageDirectory)) {
+      await rename(productImageDirectory, imageBackup);
+      imageBackedUp = true;
+    }
+    await rename(stagingDirectory, productImageDirectory);
+    imageInstalled = true;
+
+    await afterImageSwap?.();
+
+    await rename(productSourcePath, sourceBackup);
+    sourceBackedUp = true;
+    await rename(sourceTemporary, productSourcePath);
+    sourceInstalled = true;
+  } catch (publishError) {
+    const rollbackErrors = [];
+
+    try {
+      if (sourceInstalled) {
+        await rm(productSourcePath, { force: true });
+      }
+      if (sourceBackedUp) {
+        await rename(sourceBackup, productSourcePath);
+      }
+    } catch (error) {
+      rollbackErrors.push(error);
+    }
+
+    try {
+      if (imageInstalled) {
+        await rm(productImageDirectory, { recursive: true, force: true });
+      }
+      if (imageBackedUp) {
+        await rename(imageBackup, productImageDirectory);
+      }
+    } catch (error) {
+      rollbackErrors.push(error);
+    }
+
+    await rm(sourceTemporary, { force: true });
+    if (rollbackErrors.length > 0) {
+      throw new AggregateError(
+        [publishError, ...rollbackErrors],
+        "Image localization publish failed and rollback was incomplete",
+      );
+    }
+    throw publishError;
   }
 
+  await rm(sourceBackup, { force: true });
+  await rm(imageBackup, { recursive: true, force: true });
+}
+
+export async function localizeProductImages({
+  productSourcePath = defaultProductSourcePath,
+  productImageDirectory = defaultProductImageDirectory,
+  expectedImageCount = 121,
+  fetchImpl = fetch,
+  concurrency = defaultConcurrency,
+  reportProgress,
+  afterImageSwap,
+} = {}) {
+  if (!Number.isInteger(concurrency) || concurrency < 1 || concurrency > 6) {
+    throw new Error(`Concurrency must be an integer from 1 to 6, received ${concurrency}`);
+  }
+
+  const source = await readFile(productSourcePath, "utf8");
+  const existingManifest = await readExistingManifest(productImageDirectory);
+  const remoteUrls = resolveRemoteUrls(
+    source,
+    existingManifest,
+    expectedImageCount,
+  );
+
+  await mkdir(path.dirname(productImageDirectory), { recursive: true });
   const stagingDirectory = await mkdtemp(
-    path.join(repositoryRoot, "public", "images", ".products-staging-"),
+    path.join(path.dirname(productImageDirectory), ".products-staging-"),
   );
 
   try {
-    const manifest = await downloadAll(remoteUrls, stagingDirectory);
+    const manifest = await downloadAll(
+      remoteUrls,
+      stagingDirectory,
+      fetchImpl,
+      concurrency,
+      reportProgress,
+    );
     if (new Set(manifest.map(({ localPath }) => localPath)).size !== manifest.length) {
       throw new Error("Deterministic local filenames are not unique");
     }
@@ -110,28 +297,49 @@ async function main() {
       "utf8",
     );
 
-    await mkdir(path.dirname(productImageDirectory), { recursive: true });
-    await rename(stagingDirectory, productImageDirectory);
-
-    const mapping = new Map(
+    const remoteMapping = new Map(
       manifest.map(({ source: remote, localPath }) => [remote, localPath]),
     );
-    const rewritten = rewriteProductSource(source, mapping);
+    let rewritten = rewriteProductSource(source, remoteMapping);
+    rewritten = rewriteExistingLocalPaths(rewritten, existingManifest, manifest);
     if (extractRemoteImageUrls(rewritten).length !== 0) {
       throw new Error("Product source rewrite left remote Shopify image URLs");
     }
-    await writeFile(productSourcePath, rewritten, "utf8");
 
-    const totalBytes = manifest.reduce((sum, entry) => sum + entry.bytes, 0);
-    console.log(`images=${manifest.length}`);
-    console.log(`bytes=${totalBytes}`);
-    console.log(`manifest=${path.relative(repositoryRoot, path.join(productImageDirectory, "manifest.json"))}`);
+    await publishLocalizedImages({
+      stagingDirectory,
+      productImageDirectory,
+      productSourcePath,
+      rewrittenSource: rewritten,
+      afterImageSwap,
+    });
+
+    return {
+      manifest,
+      totalBytes: manifest.reduce((sum, entry) => sum + entry.bytes, 0),
+    };
   } finally {
     await rm(stagingDirectory, { recursive: true, force: true });
   }
 }
 
-main().catch((error) => {
-  console.error(error instanceof Error ? error.message : error);
-  process.exitCode = 1;
-});
+async function main() {
+  const result = await localizeProductImages({
+    reportProgress(completed, total) {
+      process.stdout.write(`downloaded ${completed}/${total}\r`);
+    },
+  });
+  process.stdout.write("\n");
+  console.log(`images=${result.manifest.length}`);
+  console.log(`bytes=${result.totalBytes}`);
+  console.log(
+    `manifest=${path.relative(repositoryRoot, path.join(defaultProductImageDirectory, "manifest.json"))}`,
+  );
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === scriptPath) {
+  main().catch((error) => {
+    console.error(error instanceof Error ? error.message : error);
+    process.exitCode = 1;
+  });
+}

@@ -70,22 +70,36 @@ export function imageExtensionForContentType(contentType) {
 export function detectImageContentType(body) {
   const bytes = Buffer.from(body);
 
-  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+  if (
+    bytes.length >= 4 &&
+    bytes[0] === 0xff &&
+    bytes[1] === 0xd8 &&
+    bytes[bytes.length - 2] === 0xff &&
+    bytes[bytes.length - 1] === 0xd9
+  ) {
     return "image/jpeg";
   }
-  if (bytes.subarray(0, 8).equals(Buffer.from("89504e470d0a1a0a", "hex"))) {
+  if (
+    bytes.length >= 20 &&
+    bytes.subarray(0, 8).equals(Buffer.from("89504e470d0a1a0a", "hex")) &&
+    bytes
+      .subarray(-12)
+      .equals(Buffer.from("0000000049454e44ae426082", "hex"))
+  ) {
     return "image/png";
   }
   if (
-    bytes.length >= 6 &&
-    ["GIF87a", "GIF89a"].includes(bytes.toString("ascii", 0, 6))
+    bytes.length >= 7 &&
+    ["GIF87a", "GIF89a"].includes(bytes.toString("ascii", 0, 6)) &&
+    bytes[bytes.length - 1] === 0x3b
   ) {
     return "image/gif";
   }
   if (
     bytes.length >= 12 &&
     bytes.toString("ascii", 0, 4) === "RIFF" &&
-    bytes.toString("ascii", 8, 12) === "WEBP"
+    bytes.toString("ascii", 8, 12) === "WEBP" &&
+    bytes.readUInt32LE(4) + 8 === bytes.length
   ) {
     return "image/webp";
   }

@@ -7,20 +7,22 @@ import {
   imageExtensionForContentType,
 } from "./product-image-utils.mjs";
 
-const repositoryRoot = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "..",
+const scriptPath = fileURLToPath(import.meta.url);
+const repositoryRoot = path.resolve(path.dirname(scriptPath), "..");
+const defaultProductSourcePath = path.join(
+  repositoryRoot,
+  "lib",
+  "data",
+  "products.ts",
 );
-const productSourcePath = path.join(repositoryRoot, "lib", "data", "products.ts");
-const manifestPath = path.join(
+const defaultProductImageDirectory = path.join(
   repositoryRoot,
   "public",
   "images",
   "products",
-  "manifest.json",
 );
 
-function extractImageReferences(source) {
+export function extractImageReferences(source) {
   const references = [];
   const imagesPattern = /\bimages:\s*\[([^\]]*)\]/g;
 
@@ -33,7 +35,45 @@ function extractImageReferences(source) {
   return references;
 }
 
-async function main() {
+export function isSafeProductImageReference(reference) {
+  return (
+    typeof reference === "string" &&
+    /^\/images\/products\/[a-z0-9][a-z0-9-]*\.(?:jpe?g|png|gif|webp)$/.test(
+      reference,
+    )
+  );
+}
+
+export function productImagePathSetsMatch(references, manifest) {
+  const referencePaths = new Set(references);
+  const manifestPaths = new Set(
+    manifest.map((entry) =>
+      typeof entry === "string" ? entry : entry?.localPath,
+    ),
+  );
+
+  return (
+    referencePaths.size === references.length &&
+    manifestPaths.size === manifest.length &&
+    referencePaths.size === manifestPaths.size &&
+    [...referencePaths].every((reference) => manifestPaths.has(reference))
+  );
+}
+
+function isShopifyHttpsSource(source) {
+  try {
+    const url = new URL(source);
+    return url.protocol === "https:" && url.hostname === "cdn.shopify.com";
+  } catch {
+    return false;
+  }
+}
+
+export async function verifyProductImages({
+  productSourcePath = defaultProductSourcePath,
+  productImageDirectory = defaultProductImageDirectory,
+} = {}) {
+  const manifestPath = path.join(productImageDirectory, "manifest.json");
   const source = await readFile(productSourcePath, "utf8");
   const products = source.match(/^    id: "/gm)?.length ?? 0;
   const imageReferences = extractImageReferences(source);
@@ -54,19 +94,56 @@ async function main() {
     invalidFiles.add("manifest.json");
   }
 
-  const manifestByPath = new Map(
-    manifest
-      .filter((entry) => entry && typeof entry.localPath === "string")
-      .map((entry) => [entry.localPath, entry]),
-  );
+  const manifestByPath = new Map();
+  for (const entry of manifest) {
+    if (
+      !entry ||
+      !isSafeProductImageReference(entry.localPath) ||
+      !isShopifyHttpsSource(entry.source)
+    ) {
+      invalidFiles.add(entry?.localPath || "manifest.json");
+      continue;
+    }
+    if (manifestByPath.has(entry.localPath)) {
+      invalidFiles.add("manifest.json");
+    }
+    manifestByPath.set(entry.localPath, entry);
+  }
 
+  if (!productImagePathSetsMatch(imageReferences, manifest)) {
+    const referenceSet = new Set(imageReferences);
+    const manifestSet = new Set(manifest.map((entry) => entry?.localPath));
+    for (const reference of referenceSet) {
+      if (!manifestSet.has(reference)) {
+        invalidFiles.add(reference);
+      }
+    }
+    for (const manifestReference of manifestSet) {
+      if (!referenceSet.has(manifestReference)) {
+        invalidFiles.add(manifestReference || "manifest.json");
+      }
+    }
+    if (
+      referenceSet.size !== imageReferences.length ||
+      manifestSet.size !== manifest.length
+    ) {
+      invalidFiles.add("manifest.json");
+    }
+  }
+
+  const resolvedImageDirectory = path.resolve(productImageDirectory);
   for (const reference of imageReferences) {
-    if (!reference.startsWith("/images/products/")) {
+    if (!isSafeProductImageReference(reference)) {
+      invalidFiles.add(reference);
       continue;
     }
 
-    const relativePath = reference.slice(1).split("/").join(path.sep);
-    const filePath = path.join(repositoryRoot, "public", relativePath);
+    const fileName = reference.slice("/images/products/".length);
+    const filePath = path.resolve(resolvedImageDirectory, fileName);
+    if (path.dirname(filePath) !== resolvedImageDirectory) {
+      invalidFiles.add(reference);
+      continue;
+    }
 
     try {
       const body = await readFile(filePath);
@@ -78,14 +155,10 @@ async function main() {
         : null;
 
       if (
-        body.length === 0 ||
         !detectedContentType ||
         path.extname(filePath).toLowerCase() !== expectedExtension ||
         !manifestEntry ||
         manifestEntry.bytes !== fileStats.size ||
-        typeof manifestEntry.source !== "string" ||
-        !manifestEntry.source.startsWith("https://cdn.shopify.com/") ||
-        typeof manifestEntry.contentType !== "string" ||
         manifestEntry.contentType !== detectedContentType
       ) {
         invalidFiles.add(reference);
@@ -99,18 +172,17 @@ async function main() {
     }
   }
 
-  if (manifest.length !== imageReferences.length) {
-    invalidFiles.add("manifest.json");
-  }
-
-  const metrics = {
+  return {
     products,
     imageReferences: imageReferences.length,
     remoteProductImages,
     missingLocalFiles: missingFiles.size,
     invalidImageFiles: invalidFiles.size,
   };
+}
 
+async function main() {
+  const metrics = await verifyProductImages();
   for (const [name, value] of Object.entries(metrics)) {
     console.log(`${name}=${value}`);
   }
@@ -128,7 +200,9 @@ async function main() {
   }
 }
 
-main().catch((error) => {
-  console.error(error instanceof Error ? error.message : error);
-  process.exitCode = 1;
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === scriptPath) {
+  main().catch((error) => {
+    console.error(error instanceof Error ? error.message : error);
+    process.exitCode = 1;
+  });
+}
