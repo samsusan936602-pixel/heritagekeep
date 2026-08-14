@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import LoginPage from "@/app/auth/login/page";
 import RegisterPage from "@/app/auth/register/page";
+import { getSafeReturnTo } from "@/components/auth/AuthShell";
 import { useCustomerStore } from "@/lib/customer-store";
 
 const { push } = vi.hoisted(() => ({ push: vi.fn() }));
@@ -17,6 +18,16 @@ const originalActions = {
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push }),
 }));
+
+describe("safe auth return targets", () => {
+  it.each([
+    ["single-encoded", "?returnTo=%2F%2561uth%2Flogin"],
+    ["double-encoded", "?returnTo=%2F%252561uth%2Flogin"],
+    ["malformed percent encoding", `?returnTo=${encodeURIComponent("/%E0%A4%A/login")}`],
+  ])("rejects a %s auth pathname", (_kind, search) => {
+    expect(getSafeReturnTo(search, "/auth/login")).toBe("/");
+  });
+});
 
 describe("account pages", () => {
   beforeEach(() => {

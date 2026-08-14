@@ -73,7 +73,15 @@ export function focusFirstField(form: HTMLFormElement, names: string[]): void {
 }
 
 function normalizePathname(pathname: string): string {
-  const normalized = pathname.replace(/\/+$/, "");
+  let decoded = pathname;
+
+  for (let pass = 0; pass < 2; pass += 1) {
+    const next = decodeURIComponent(decoded);
+    if (next === decoded) break;
+    decoded = next;
+  }
+
+  const normalized = decoded.replace(/\\/g, "/").replace(/\/+/g, "/").replace(/\/+$/, "");
   return normalized || "/";
 }
 
@@ -89,14 +97,20 @@ export function getSafeReturnTo(search: string, currentPathname: string): string
     return "/";
   }
 
-  const targetPathname = normalizePathname(new URL(target, "https://heritagekeep.local").pathname);
-  const blockedPathnames = new Set([
-    normalizePathname(currentPathname),
-    "/auth/login",
-    "/auth/register",
-  ]);
+  try {
+    const targetPathname = normalizePathname(
+      new URL(target, "https://heritagekeep.local").pathname,
+    );
+    const blockedPathnames = new Set([
+      normalizePathname(currentPathname),
+      "/auth/login",
+      "/auth/register",
+    ]);
 
-  if (blockedPathnames.has(targetPathname)) return "/";
+    if (blockedPathnames.has(targetPathname)) return "/";
+  } catch {
+    return "/";
+  }
 
   return target;
 }
