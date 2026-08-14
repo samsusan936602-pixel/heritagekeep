@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { ShoppingBag, Menu, X, Search } from "lucide-react";
+import { ChevronDown, LogOut, Menu, Search, ShoppingBag, User, X } from "lucide-react";
 import { useCartStore } from "@/lib/store";
+import { hydrateCustomerStore, useCustomerStore } from "@/lib/customer-store";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 
@@ -12,10 +13,45 @@ export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const accountTriggerRef = useRef<HTMLButtonElement>(null);
+  const signInLinkRef = useRef<HTMLAnchorElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const restoreSignInFocusRef = useRef(false);
   const totalItems = useCartStore((s) => s.getTotalItems());
   const openCart = useCartStore((s) => s.openCart);
+  const customer = useCustomerStore((state) => state.customer);
+  const hasHydrated = useCustomerStore((state) => state.hasHydrated);
+  const signOut = useCustomerStore((state) => state.signOut);
 
-  useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    setMounted(true);
+    if (!useCustomerStore.getState().hasHydrated) {
+      void hydrateCustomerStore();
+    }
+  }, []);
+
+  useEffect(() => {
+    if (hasHydrated && !customer && restoreSignInFocusRef.current) {
+      restoreSignInFocusRef.current = false;
+      signInLinkRef.current?.focus();
+    }
+  }, [customer, hasHydrated]);
+
+  useEffect(() => {
+    if (!accountOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setAccountOpen(false);
+        accountTriggerRef.current?.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [accountOpen]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -66,13 +102,87 @@ export default function Header() {
           </nav>
 
           {/* Right icons */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-1 sm:gap-2">
             <button
               className="p-2 text-walnut hover:text-gold transition-colors"
               aria-label="Search"
             >
               <Search size={22} />
             </button>
+            {!hasHydrated ? (
+              <span className="flex min-h-10 min-w-10 items-center justify-center text-walnut" aria-hidden="true">
+                <User size={22} />
+              </span>
+            ) : customer ? (
+              <div className="relative">
+                <button
+                  ref={accountTriggerRef}
+                  type="button"
+                  aria-label={`Account for ${customer.name}`}
+                  aria-haspopup="menu"
+                  aria-expanded={accountOpen}
+                  onClick={() => setAccountOpen((current) => !current)}
+                  onKeyDown={(event) => {
+                    if (event.key === "ArrowDown") {
+                      event.preventDefault();
+                      setAccountOpen(true);
+                      requestAnimationFrame(() => {
+                        menuRef.current
+                          ?.querySelector<HTMLElement>("[role='menuitem']")
+                          ?.focus();
+                      });
+                    }
+                  }}
+                  className="flex min-h-10 max-w-40 items-center gap-1.5 rounded-md px-2 text-walnut transition-colors hover:bg-parchment/60 hover:text-gold"
+                >
+                  <User aria-hidden="true" size={21} />
+                  <span className="hidden max-w-24 truncate text-sm font-semibold md:inline">
+                    {customer.name}
+                  </span>
+                  <ChevronDown
+                    aria-hidden="true"
+                    size={15}
+                    className={cn("hidden transition-transform md:block", accountOpen && "rotate-180")}
+                  />
+                </button>
+
+                {accountOpen && (
+                  <div
+                    ref={menuRef}
+                    role="menu"
+                    aria-label="Account menu"
+                    className="absolute right-0 top-full z-50 mt-2 w-64 rounded-lg border border-parchment bg-paper p-2 shadow-xl"
+                  >
+                    <div className="border-b border-parchment px-3 py-2.5">
+                      <p className="truncate text-sm font-semibold text-walnut">{customer.name}</p>
+                      <p className="mt-0.5 truncate text-xs text-warm-gray">{customer.email}</p>
+                    </div>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        restoreSignInFocusRef.current = true;
+                        setAccountOpen(false);
+                        signOut();
+                      }}
+                      className="mt-1 flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-medium text-espresso transition-colors hover:bg-parchment/70 hover:text-walnut"
+                    >
+                      <LogOut aria-hidden="true" size={17} />
+                      Sign out
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <Link
+                ref={signInLinkRef}
+                href="/auth/login"
+                aria-label="Sign in"
+                className="flex min-h-10 min-w-10 items-center justify-center rounded-md text-walnut transition-colors hover:bg-parchment/60 hover:text-gold"
+              >
+                <User aria-hidden="true" size={22} />
+              </Link>
+            )}
             <button
               onClick={openCart}
               className="p-2 text-walnut hover:text-gold transition-colors relative"

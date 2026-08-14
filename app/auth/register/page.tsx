@@ -1,105 +1,192 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { Mail, Lock, User, Eye, EyeOff } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Mail, User } from "lucide-react";
+import { useState } from "react";
+
+import AuthShell, { getSafeReturnTo } from "@/components/auth/AuthShell";
+import PasswordField from "@/components/auth/PasswordField";
+import { useCustomerStore } from "@/lib/customer-store";
+
+type RegisterErrors = Partial<
+  Record<"name" | "email" | "password" | "confirmPassword" | "terms" | "submit", string>
+>;
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function RegisterPage() {
-  const [firstName, setFirstName] = useState("");
+  const router = useRouter();
+  const register = useCustomerStore((state) => state.register);
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [errors, setErrors] = useState<RegisterErrors>({});
+  const [pending, setPending] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const newErrors: Record<string, string> = {};
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const normalizedName = name.trim();
+    const normalizedEmail = email.trim().toLowerCase();
+    const nextErrors: RegisterErrors = {};
 
-    if (password.length < 8) {
-      newErrors.password = "Password must be at least 8 characters";
-    }
-    if (password !== confirmPassword) {
-      newErrors.confirmPassword = "Passwords do not match";
-    }
+    if (!normalizedName) nextErrors.name = "Enter your full name.";
+    if (!EMAIL_PATTERN.test(normalizedEmail)) nextErrors.email = "Enter a valid email address.";
+    if (password.length < 8) nextErrors.password = "Password must be at least 8 characters.";
+    if (password !== confirmPassword) nextErrors.confirmPassword = "Passwords do not match.";
+    if (!termsAccepted) nextErrors.terms = "Please accept the terms to create your account.";
 
-    setErrors(newErrors);
-    if (Object.keys(newErrors).length === 0) {
-      // API placeholder: POST /api/auth/register
-      // TODO: Replace with actual API call when backend is ready
-      void firstName; void email; void password;
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
+
+    setPending(true);
+    try {
+      await Promise.resolve();
+      register(normalizedName, normalizedEmail);
+      router.push(getSafeReturnTo(window.location.search));
+    } catch {
+      setErrors({ submit: "We could not create your account. Please try again." });
+      setPending(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-paper flex items-center justify-center px-4 py-20">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="max-w-md w-full"
-      >
-        <div className="text-center mb-8">
-          <h1 className="font-display text-3xl md:text-4xl font-bold text-walnut">Create Account</h1>
-          <p className="text-warm-gray mt-2">Join the HeritageKeep community</p>
+    <AuthShell title="Create your account" subtitle="Start a considered record of what matters most.">
+      <form noValidate onSubmit={handleSubmit} className="space-y-5">
+        <div>
+          <label htmlFor="register-name" className="mb-2 block text-sm font-semibold text-espresso">
+            Full name
+          </label>
+          <div className="relative">
+            <User
+              aria-hidden="true"
+              size={18}
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-warm-gray"
+            />
+            <input
+              id="register-name"
+              name="name"
+              type="text"
+              autoComplete="name"
+              required
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              aria-invalid={errors.name ? "true" : undefined}
+              aria-describedby={errors.name ? "register-name-error" : undefined}
+              className="input-field min-h-12 pl-11 aria-[invalid=true]:border-brick"
+            />
+          </div>
+          {errors.name && (
+            <p id="register-name-error" role="alert" className="mt-1.5 text-sm text-brick">
+              {errors.name}
+            </p>
+          )}
         </div>
 
-        <form onSubmit={handleSubmit} className="bg-paper border border-parchment rounded-xl p-8 space-y-5">
-          <div>
-            <label className="text-sm font-medium text-espresso block mb-1">Full Name</label>
-            <div className="relative">
-              <User size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-warm-gray" />
-              <input type="text" required value={firstName} onChange={(e) => setFirstName(e.target.value)} className="input-field pl-10" placeholder="John Doe" />
-            </div>
+        <div>
+          <label htmlFor="register-email" className="mb-2 block text-sm font-semibold text-espresso">
+            Email address
+          </label>
+          <div className="relative">
+            <Mail
+              aria-hidden="true"
+              size={18}
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-warm-gray"
+            />
+            <input
+              id="register-email"
+              name="email"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              aria-invalid={errors.email ? "true" : undefined}
+              aria-describedby={errors.email ? "register-email-error" : undefined}
+              className="input-field min-h-12 pl-11 aria-[invalid=true]:border-brick"
+            />
           </div>
+          {errors.email && (
+            <p id="register-email-error" role="alert" className="mt-1.5 text-sm text-brick">
+              {errors.email}
+            </p>
+          )}
+        </div>
 
-          <div>
-            <label className="text-sm font-medium text-espresso block mb-1">Email Address</label>
-            <div className="relative">
-              <Mail size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-warm-gray" />
-              <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="input-field pl-10" placeholder="Email address" />
-            </div>
-          </div>
+        <PasswordField
+          id="register-password"
+          name="password"
+          label="Password"
+          autoComplete="new-password"
+          value={password}
+          onChange={setPassword}
+          error={errors.password}
+          hint="Use eight or more characters."
+        />
 
-          <div>
-            <label className="text-sm font-medium text-espresso block mb-1">Password</label>
-            <div className="relative">
-              <Lock size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-warm-gray" />
-              <input type={showPassword ? "text" : "password"} required value={password} onChange={(e) => setPassword(e.target.value)} className="input-field pl-10 pr-10" placeholder="At least 8 characters" />
-              <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 text-warm-gray hover:text-gold">
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
-            </div>
-            {errors.password && <p className="text-xs text-brick mt-1">{errors.password}</p>}
-          </div>
+        <PasswordField
+          id="register-confirm-password"
+          name="confirmPassword"
+          label="Confirm password"
+          autoComplete="new-password"
+          value={confirmPassword}
+          onChange={setConfirmPassword}
+          error={errors.confirmPassword}
+        />
 
-          <div>
-            <label className="text-sm font-medium text-espresso block mb-1">Confirm Password</label>
-            <div className="relative">
-              <Lock size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-warm-gray" />
-              <input type={showPassword ? "text" : "password"} required value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="input-field pl-10" placeholder="Re-enter password" />
-            </div>
-            {errors.confirmPassword && <p className="text-xs text-brick mt-1">{errors.confirmPassword}</p>}
-          </div>
-
-          <label className="flex items-start gap-2 cursor-pointer text-sm">
-            <input type="checkbox" required className="rounded border-warm-gray mt-1" />
-            <span className="text-warm-gray">
+        <div>
+          <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-warm-gray">
+            <input
+              type="checkbox"
+              checked={termsAccepted}
+              onChange={(event) => setTermsAccepted(event.target.checked)}
+              aria-invalid={errors.terms ? "true" : undefined}
+              aria-describedby={errors.terms ? "register-terms-error" : undefined}
+              className="mt-1 h-4 w-4 rounded border-parchment accent-walnut"
+            />
+            <span>
               I agree to the{" "}
-              <Link href="/policies/terms" className="text-gold hover:underline">Terms of Service</Link>{" "}
+              <Link href="/policies/terms" className="font-medium text-gold underline-offset-4 hover:underline">
+                Terms of Service
+              </Link>{" "}
               and{" "}
-              <Link href="/policies/privacy" className="text-gold hover:underline">Privacy Policy</Link>
+              <Link href="/policies/privacy" className="font-medium text-gold underline-offset-4 hover:underline">
+                Privacy Policy
+              </Link>
+              .
             </span>
           </label>
+          {errors.terms && (
+            <p id="register-terms-error" role="alert" className="mt-1.5 text-sm text-brick">
+              {errors.terms}
+            </p>
+          )}
+        </div>
 
-          <button type="submit" className="btn-primary w-full justify-center">Create Account</button>
-
-          <p className="text-center text-sm text-warm-gray">
-            Already have an account?{" "}
-            <Link href="/auth/login" className="text-gold hover:underline font-medium">Sign in</Link>
+        {errors.submit && (
+          <p role="alert" aria-live="polite" className="text-sm text-brick">
+            {errors.submit}
           </p>
-        </form>
-      </motion.div>
-    </div>
+        )}
+
+        <button
+          type="submit"
+          disabled={pending}
+          className="btn-primary min-h-12 w-full justify-center disabled:cursor-wait disabled:opacity-70"
+        >
+          {pending ? "Creating account..." : "Create account"}
+        </button>
+
+        <p className="text-center text-sm text-warm-gray">
+          Already have an account?{" "}
+          <Link href="/auth/login" className="font-semibold text-gold underline-offset-4 hover:underline">
+            Sign in
+          </Link>
+        </p>
+      </form>
+    </AuthShell>
   );
 }

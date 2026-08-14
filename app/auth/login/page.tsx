@@ -1,70 +1,117 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { Mail, Lock, Eye, EyeOff } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Mail } from "lucide-react";
+import { useState } from "react";
+
+import AuthShell, { getSafeReturnTo } from "@/components/auth/AuthShell";
+import PasswordField from "@/components/auth/PasswordField";
+import { useCustomerStore } from "@/lib/customer-store";
+
+type LoginErrors = Partial<Record<"email" | "password" | "submit", string>>;
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function LoginPage() {
+  const router = useRouter();
+  const signIn = useCustomerStore((state) => state.signIn);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
+  const [errors, setErrors] = useState<LoginErrors>({});
+  const [pending, setPending] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    // API placeholder: POST /api/auth/login
-    // TODO: Replace with actual API call when backend is ready
-    void email; void password;
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const normalizedEmail = email.trim().toLowerCase();
+    const nextErrors: LoginErrors = {};
+
+    if (!EMAIL_PATTERN.test(normalizedEmail)) {
+      nextErrors.email = "Enter a valid email address.";
+    }
+    if (password.length < 8) {
+      nextErrors.password = "Password must be at least 8 characters.";
+    }
+
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
+
+    setPending(true);
+    try {
+      await Promise.resolve();
+      signIn(normalizedEmail);
+      router.push(getSafeReturnTo(window.location.search));
+    } catch {
+      setErrors({ submit: "We could not sign you in. Please try again." });
+      setPending(false);
+    }
   };
 
   return (
-    <div className="min-h-screen bg-paper flex items-center justify-center px-4 py-20">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="max-w-md w-full"
-      >
-        <div className="text-center mb-8">
-          <h1 className="font-display text-3xl md:text-4xl font-bold text-walnut">Welcome Back</h1>
-          <p className="text-warm-gray mt-2">Sign in to your HeritageKeep account</p>
+    <AuthShell title="Welcome back" subtitle="Return to the details worth keeping.">
+      <form noValidate onSubmit={handleSubmit} className="space-y-5">
+        <div>
+          <label htmlFor="login-email" className="mb-2 block text-sm font-semibold text-espresso">
+            Email address
+          </label>
+          <div className="relative">
+            <Mail
+              aria-hidden="true"
+              size={18}
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-warm-gray"
+            />
+            <input
+              id="login-email"
+              name="email"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              aria-invalid={errors.email ? "true" : undefined}
+              aria-describedby={errors.email ? "login-email-error" : undefined}
+              className="input-field min-h-12 pl-11 aria-[invalid=true]:border-brick"
+            />
+          </div>
+          {errors.email && (
+            <p id="login-email-error" role="alert" className="mt-1.5 text-sm text-brick">
+              {errors.email}
+            </p>
+          )}
         </div>
 
-        <form onSubmit={handleSubmit} className="bg-paper border border-parchment rounded-xl p-8 space-y-5">
-          <div>
-            <label className="text-sm font-medium text-espresso block mb-1">Email Address</label>
-            <div className="relative">
-              <Mail size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-warm-gray" />
-              <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="input-field pl-10" placeholder="Email address" />
-            </div>
-          </div>
+        <PasswordField
+          id="login-password"
+          name="password"
+          label="Password"
+          autoComplete="current-password"
+          value={password}
+          onChange={setPassword}
+          error={errors.password}
+        />
 
-          <div>
-            <label className="text-sm font-medium text-espresso block mb-1">Password</label>
-            <div className="relative">
-              <Lock size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-warm-gray" />
-              <input type={showPassword ? "text" : "password"} required value={password} onChange={(e) => setPassword(e.target.value)} className="input-field pl-10 pr-10" placeholder="********" />
-              <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 text-warm-gray hover:text-gold">
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between text-sm">
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" className="rounded border-warm-gray" />
-              <span className="text-warm-gray">Remember me</span>
-            </label>
-            <Link href="/contact" className="text-gold hover:underline">Forgot password?</Link>
-          </div>
-
-          <button type="submit" className="btn-primary w-full justify-center">Sign In</button>
-
-          <p className="text-center text-sm text-warm-gray">
-            Don't have an account?{" "}
-            <Link href="/auth/register" className="text-gold hover:underline font-medium">Sign up</Link>
+        {errors.submit && (
+          <p role="alert" aria-live="polite" className="text-sm text-brick">
+            {errors.submit}
           </p>
-        </form>
-      </motion.div>
-    </div>
+        )}
+
+        <button
+          type="submit"
+          disabled={pending}
+          className="btn-primary min-h-12 w-full justify-center disabled:cursor-wait disabled:opacity-70"
+        >
+          {pending ? "Signing in..." : "Sign in"}
+        </button>
+
+        <p className="text-center text-sm text-warm-gray">
+          New to HeritageKeep?{" "}
+          <Link href="/auth/register" className="font-semibold text-gold underline-offset-4 hover:underline">
+            Create an account
+          </Link>
+        </p>
+      </form>
+    </AuthShell>
   );
 }
