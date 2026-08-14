@@ -28,6 +28,7 @@ const caveat = Caveat({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteConfig.url),
   title: `${siteConfig.name} — Preserve Your Family Story`,
   description:
     "Premium archival supplies for preserving family history. Acid-free boxes, photo storage, document sleeves, heirloom storage, and family history journals. Trusted by 10,000+ families.",

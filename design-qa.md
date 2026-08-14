@@ -50,7 +50,12 @@ Fixes:
 
 ## Verification notes
 
-- The local browser environment reported Shopify image optimization errors because the test proxy resolved the CDN hostname to a reserved/private test address. This does not originate from the new local hero or brand-story assets and is not a scoped code defect.
-- No form submission or external data transmission was performed during browser QA.
+- All 121 product image references now resolve to local files under `public/images/products`; the final browser run reported zero broken or remote product images.
+- Account sign-in was completed in the browser and the hydrated Header changed to the signed-in account state.
+- A fresh browser session completed add-to-cart, Contact, Shipping, Payment, Review, and Order Confirmation. The confirmation retained the generated order number, email, address, line item, totals, and Visa last four digits.
+- The checkout payment section rendered seven accessible SVG payment marks. Full card details and the security code were absent from persisted order storage.
+- Final browser evidence: `output/playwright/final-commerce/checkout-payment-desktop.png`, `output/playwright/final-commerce/confirmation-desktop.png`, `output/playwright/final-commerce/confirmation-mobile.png`, and `output/playwright/final-commerce/register-mobile.png`.
+- Desktop 1440 × 1000, mobile 390 × 844, and narrow 320 × 844 checks completed without horizontal overflow or browser console errors.
+- No external form submission, payment transmission, or deployment was performed during browser QA.
 
 final result: passed
