@@ -17,7 +17,7 @@ export const products: Product[] = [
     description: "These extra durable Drop-Front Boxes are designed for the long-term protection of prints, documents, artwork, and similar valuables! All Drop-Front boxes are made of TrueCore board (tan .060, with a pH of 8.5 - 10.0 or black .049, with a pH of 8.0 to 9.5). Both boards are buffered with calcium carbonate, 3% reserve. The tan board is light-fast and non-bleeding. The black board is pigment-based and light-fast. Both boards are acid-free and lignin-free, high alpha-cellulose purified pulp. Both pass the P.A.T. These heavyweight boxes have metal reinforced edges for added protection. Each box has a fully removable cover and a drop-front bottom so the contents can be inserted and removed safely, without bending or damage.",
     price: 22.55,
     category: "archival-boxes",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/BlackDropfrontLarge_e332ace3-455f-4a67-bfe8-997b760ce99d.jpg?v=1700737917", "https://cdn.shopify.com/s/files/1/0535/4713/9270/files/juxiaskb2t5lbr15du1avj2l-large.jpg?v=1719939375"],
+    images: ["/images/products/blackdropfrontlarge-e332ace3-455f-4a67-bfe8-997b760ce99d-03bc543a.jpg", "/images/products/juxiaskb2t5lbr15du1avj2l-large-a3bebe1c.jpg"],
     variants: [
       { id: "7465449914566-1", title: "Small", price: 22.55, available: true },
       { id: "7465449914566-2", title: "Medium", price: 29.32, available: true },
@@ -32,7 +32,7 @@ export const products: Product[] = [
     description: "These extra durable Drop-Front Boxes are designed for the long-term protection of prints, documents, artwork, and similar valuables! All Drop-Front boxes are made of TrueCore board (tan .060, with a pH of 8.5 - 10.0 or black .049, with a pH of 8.0 to 9.5). Both boards are buffered with calcium carbonate, 3% reserve. The tan board is light-fast and non-bleeding. The black board is pigment-based and light-fast. Both boards are acid-free and lignin-free, high alpha-cellulose purified pulp. Both pass the P.A.T. These heavyweight boxes have metal reinforced edges for added protection. Each box has a fully removable cover and a drop-front bottom so the contents can be inserted and removed safely, without bending or damage.",
     price: 36.1,
     category: "archival-boxes",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/BlackDropfrontLarge_c8175033-1244-4158-b114-d1bdf7eb2774.jpg?v=1700737861", "https://cdn.shopify.com/s/files/1/0535/4713/9270/files/de5ds4lhiiqmn1nqo25ldgqy-large.jpg?v=1719939931"],
+    images: ["/images/products/blackdropfrontlarge-c8175033-1244-4158-b114-d1bdf7eb2774-177f99d9.jpg", "/images/products/de5ds4lhiiqmn1nqo25ldgqy-large-72550c1d.jpg"],
     variants: [
       { id: "7465450176710-1", title: "Small", price: 36.1, available: true },
       { id: "7465450176710-2", title: "Medium", price: 46.93, available: true },
@@ -47,7 +47,7 @@ export const products: Product[] = [
     description: "These extra durable Drop-Front Boxes are designed for the long-term protection of prints, documents, artwork, and similar valuables! All Drop-Front boxes are made of TrueCore board (tan .060, with a pH of 8.5 - 10.0 or black .049, with a pH of 8.0 to 9.5). Both boards are buffered with calcium carbonate, 3% reserve. The tan board is light-fast and non-bleeding. The black board is pigment-based and light-fast. Both boards are acid-free and lignin-free, high alpha-cellulose purified pulp. Both pass the P.A.T. These heavyweight boxes have metal reinforced edges for added protection. Each box has a fully removable cover and a drop-front bottom so the contents can be inserted and removed safely, without bending or damage.",
     price: 13.55,
     category: "archival-boxes",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/TanDropfrontLarge_dd9cc21b-a83b-451e-8900-eebbf610b7b3.jpg?v=1700737676", "https://cdn.shopify.com/s/files/1/0535/4713/9270/files/z1izgyxuaa5usln1fqp0sdkr-large.jpg?v=1719939357"],
+    images: ["/images/products/tandropfrontlarge-dd9cc21b-a83b-451e-8900-eebbf610b7b3-12a3ce08.jpg", "/images/products/z1izgyxuaa5usln1fqp0sdkr-large-ad50ed7e.jpg"],
     variants: [
       { id: "7465514795206-1", title: "Small", price: 13.55, available: true },
       { id: "7465514795206-2", title: "Medium", price: 17.62, available: true },
@@ -62,7 +62,7 @@ export const products: Product[] = [
     description: "These extra durable Drop-Front Boxes are designed for the long-term protection of prints, documents, artwork, and similar valuables! All Drop-Front boxes are made of TrueCore board (tan .060, with a pH of 8.5 - 10.0 or black .049, with a pH of 8.0 to 9.5). Both boards are buffered with calcium carbonate, 3% reserve. The tan board is light-fast and non-bleeding. The black board is pigment-based and light-fast. Both boards are acid-free and lignin-free, high alpha-cellulose purified pulp. Both pass the P.A.T. These heavyweight boxes have metal reinforced edges for added protection. Each box has a fully removable cover and a drop-front bottom so the contents can be inserted and removed safely, without bending or damage.",
     price: 13.95,
     category: "archival-boxes",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/TanDropfrontLarge_701a9c43-7d6d-4cd1-bd60-828b31e20e18.jpg?v=1700737643", "https://cdn.shopify.com/s/files/1/0535/4713/9270/files/welxrps5r5wichszxe0s4fn5-large.jpg?v=1719939916"],
+    images: ["/images/products/tandropfrontlarge-701a9c43-7d6d-4cd1-bd60-828b31e20e18-e0ca959f.jpg", "/images/products/welxrps5r5wichszxe0s4fn5-large-7561d772.jpg"],
     variants: [
       { id: "7465514860742-1", title: "Small", price: 13.95, available: true },
       { id: "7465514860742-2", title: "Medium", price: 18.13, available: true },
@@ -77,7 +77,7 @@ export const products: Product[] = [
     description: "Tan Slide Storage Case (799-1144) is designed to hold six of our Archival Slide Storage Boxes (799-2212). These sturdy metal edged boxes are made of our 40 point unbuffered tan, lignin-free boxboard. Fully telescoping lid provides protection from dust, dirt and handling and the drop front design provides easy access to individual boxes. This slide file case is ideal for shelf storage of your slide collection. Price each. Archival Slide Storage Complete Set: Purchase a complete set (799-1144MP) of six Archival Slide Storage Boxes inside a Slide File Case and SAVE! Price per set.",
     price: 23.8,
     category: "archival-boxes",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/SlideStorageBox.jpg?v=1697798761"],
+    images: ["/images/products/slidestoragebox-12cdc0b3.jpg"],
     variants: [
       { id: "42853099765958", title: "15.25\" X 11.5\" X 3\" / 799-1144 / 799-2212", price: 23.8, available: true },
       { id: "42853099798726", title: "15.25\" X 11.5\" X 3\" / 799-1144MP / Master with 6 inner Boxes", price: 93, available: true },
@@ -92,7 +92,7 @@ export const products: Product[] = [
     description: "The perfect choice for long-term storage of letter or legal size documents is now available. This record storage carton has no handholds and has the added stacking strength of metal edge construction, so it's ideal for long-term, inactive storage of archival records, documents, photo and ephemera collections. Manufactured from acid-free, heavy-weight blue/gray boxboard. NOTE: These boxes are shipped only in multiples of 4!",
     price: 26,
     category: "archival-boxes",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/LinecoMetalEdgeRecordStorageBox.jpg?v=1697713290"],
+    images: ["/images/products/linecometaledgerecordstoragebox-febd7cda.jpg"],
     variants: [
       { id: "7841247166662-1", title: "Small", price: 26.0, available: true },
       { id: "7841247166662-2", title: "Medium", price: 33.8, available: true },
@@ -107,7 +107,7 @@ export const products: Product[] = [
     description: "Sturdy and durable e-flute corrugated compartments and trays create a storage system for a variety of family heirooms, ornaments, jewelry pieces, collectibles. Metal corners protect against wear and tear and provide stacking strength. Kit Includes: • 1 Master Tray with Solid Lid • 1 Inner Tray 9\" x 6\" x 1.4\" • 2 Inner Trays 9\" x 3\"x 1.4\" • 4 Inner Trays 4.5\" x 3\" x 1.4\" • 8 Inner Trays 3\" x 2.125\" x 1.4\"",
     price: 89,
     category: "archival-boxes",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/LinecoArchivalModularStorageBoxKit_withAssortedTraysandCovers.jpg?v=1697713043"],
+    images: ["/images/products/linecoarchivalmodularstorageboxkit-withassortedtraysandcovers-ecaf1210.jpg"],
     variants: [
       { id: "7841246970054-1", title: "Small", price: 89.0, available: true },
       { id: "7841246970054-2", title: "Medium", price: 115.7, available: true },
@@ -122,7 +122,7 @@ export const products: Product[] = [
     description: "Short lid archivally safe boxes are made specifically for the bulk storage of negatives and prints. Tan boxes are manufactured from museum quality lignin-free and acid-free unbuffered tan board, just like our clamshell negative/print boxes. Black boxes are made from a sturdy 60 pt. acid-free scuff resistant board and buffered with a 3% calcium carbonate, suppressing the migrant acidity that comes through handling and environmental sources. All boxes are metal edge reinforced for added strength and stickability and are ideal for storing negatives and prints on shelves. As always, we recommend that negatives and prints be placed in envelopes (not included) prior to placement in the box. Price per box.",
     price: 35.3,
     category: "archival-boxes",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/BlackPhotoBoxRemovableLid.jpg?v=1697735164"],
+    images: ["/images/products/blackphotoboxremovablelid-5b6ab067.jpg"],
     variants: [
       { id: "7841243037894-1", title: "Small", price: 35.3, available: true },
       { id: "7841243037894-2", title: "Medium", price: 45.89, available: true },
@@ -137,7 +137,7 @@ export const products: Product[] = [
     description: "Family and professional archivists will find this the perfect storage vessel for photographs. With the convenience of a hinged lid, these boxes hold up to 1,100 photos, 4\" x 6\" or 5\" x 7\". Price each.",
     price: 32.9,
     category: "archival-boxes",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/TanPhotoBoxHingedLid.jpg?v=1697719377", "https://cdn.shopify.com/s/files/1/0535/4713/9270/files/TanPhotoBoxHingedLid1.jpg?v=1697719377"],
+    images: ["/images/products/tanphotoboxhingedlid-820bd0f3.jpg", "/images/products/tanphotoboxhingedlid1-03f8083c.jpg"],
     variants: [
       { id: "7841242284230-1", title: "Small", price: 32.9, available: true },
       { id: "7841242284230-2", title: "Medium", price: 42.77, available: true },
@@ -152,7 +152,7 @@ export const products: Product[] = [
     description: "Store important paper and photos inside these elegant, functional, and economical box binders. Black metal corners provide stacking strength and create a wonderful accent for the heavy-weight, acid-free, matte exterior. A 1.5'' internal binder (D-Ring for Black and O-Ring for Tan) holds contents firmly in place. Accommodates most standard 3-ring page formats. Price each.",
     price: 27.1,
     category: "archival-boxes",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/TanBoxBinder_D-Ring4.jpg?v=1697717423", "https://cdn.shopify.com/s/files/1/0535/4713/9270/files/TanBoxBinder_D-Ring3.jpg?v=1697717423", "https://cdn.shopify.com/s/files/1/0535/4713/9270/files/TanBoxBinder_D-Ring2.jpg?v=1697717423", "https://cdn.shopify.com/s/files/1/0535/4713/9270/files/TanBoxBinder_D-Ring1.jpg?v=1697717423", "https://cdn.shopify.com/s/files/1/0535/4713/9270/files/TanBoxBinder_D-Ring.jpg?v=1697717423"],
+    images: ["/images/products/tanboxbinder-d-ring4-4b2c34c7.jpg", "/images/products/tanboxbinder-d-ring3-ccf5727e.jpg", "/images/products/tanboxbinder-d-ring2-3f7e2bf3.jpg", "/images/products/tanboxbinder-d-ring1-2440cd5f.jpg", "/images/products/tanboxbinder-d-ring-7b225ea0.jpg"],
     variants: [
       { id: "7841242251462-1", title: "Small", price: 27.1, available: true },
       { id: "7841242251462-2", title: "Medium", price: 35.23, available: true },
@@ -167,7 +167,7 @@ export const products: Product[] = [
     description: "This CD/DVD storage box is acid-free 60 point boxboard. The metal edge corners provide strength and durability. The flip top provides easy access. That box measures 5-3/4\"W x 6\"D x 5-5/8\"H. Holds 14 standard CD/DVD jewel cases or 28 slim cases. Color: Black.",
     price: 25.4,
     category: "archival-boxes",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/CDDVDStorageBox.jpg?v=1697784181"],
+    images: ["/images/products/cddvdstoragebox-791fb6d8.jpg"],
     variants: [
       { id: "7841241628870-1", title: "Small", price: 25.4, available: true },
       { id: "7841241628870-2", title: "Medium", price: 33.02, available: true },
@@ -182,7 +182,7 @@ export const products: Product[] = [
     description: "This museum quality storage box provides the ultimate protection for your most precious ornaments and small decorations. The box measures 21.75\"L x 16\"W x 3.25\"D with a set of dividers that separate the box into 28 sections each measuring 3\"L x 3.75\"W x 3\"D. The entire box is constructed of acid-free materials and features metal corner construction for stacking strength. The 1.5\" telescoping lid keeps out dirt, dust and light and further increases stacking strength. With the addition of acid-free tissue (sold separately), your ornament collection will be safe and secure. Price each.",
     price: 30.6,
     category: "archival-boxes",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/733-0021.jpg?v=1697795943", "https://cdn.shopify.com/s/files/1/0535/4713/9270/files/OrnamentBox.jpg?v=1697795943", "https://cdn.shopify.com/s/files/1/0535/4713/9270/files/733-0021..jpg?v=1697795942"],
+    images: ["/images/products/733-0021-e4cbe178.jpg", "/images/products/ornamentbox-8c2e45d6.jpg", "/images/products/733-0021-d94467db.jpg"],
     variants: [
       { id: "7841241465030-1", title: "Small", price: 30.6, available: true },
       { id: "7841241465030-2", title: "Medium", price: 39.78, available: true },
@@ -197,7 +197,7 @@ export const products: Product[] = [
     description: "Our metal edge storage boxes are acid-free, lignin-free, made with 60 point board, and designed with a drop front for ease of retrieving photographs, documents, artwork or other important and valuable items. Acid, airborne pollutants, light and dirt can attack your treasured possessions causing them to deteriorate, fade and discolor. Our archival storage boxes defend against these contaminants to protect your treasured possessions for generations to come. Price each.",
     price: 28.4,
     category: "archival-boxes",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/733-3008.jpg?v=1697871466"],
+    images: ["/images/products/733-3008-78caa898.jpg"],
     variants: [
       { id: "42844410740934", title: "Tan  8.5\" X 10.5\" X 3 / 733-3008 / 8\" X 10\"", price: 28.4, available: true },
       { id: "42844410773702", title: "Tan  9.5\" X 12.5\" X 3\" / 733-3009 / 9\" X 12\"", price: 28.6, available: true },
@@ -214,7 +214,7 @@ export const products: Product[] = [
     description: "The durable, sturdy drop front storage box has a fold down front interior side to eliminate damage during insertion and removal of your materials. Your documents, music, photos, prints, pamphlets, magazines or artwork collections will store safely in the sturdy construction of exterior coated acid-free, lignin-free 60 point board with a pH of 8.5 and buffered with 3% calcium carbonate with chrome metal edges. Available in gray/white.",
     price: 67.47,
     category: "archival-boxes",
-    images: ["https://cdn.shopify.com/s/files/1/0673/4669/4401/files/Drop_Front_Storage_Box1.jpg?v=1743514182"],
+    images: ["/images/products/drop-front-storage-box1-d1441143.jpg"],
     variants: [
       { id: "44414938611969", title: "10-1/2\"x8-1/2\"x3\"", price: 67.47, available: true },
       { id: "44414938644737", title: "20-1/2\"x16-1/2\"x3\"", price: 106.85, available: true },
@@ -229,7 +229,7 @@ export const products: Product[] = [
     description: "These full-size EZ2C& polypropylene pages include page liners in solid white. Each liner attractively frames your photo presentation while preventing pictures on the other side from showing through. You can even write directly onto the white version (for best results, use RediSharp pens). Archival safe and guaranteed not to harm your photo surfaces. Full-sized pages with opaque liners. Top-loading for easy insertion of photos Durable, 115 micron polypropylene Size: 9 5/8\" x 11 3/8\" Fits standard-size 3-ring albums Format: Holds 4- 4\" x 6\" Sold in packages of 25.",
     price: 22.55,
     category: "photo-storage",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/products/ps202-02-511_xlgv.gif?v=1654534075"],
+    images: ["/images/products/ps202-02-511-xlgv-122f23b9.gif"],
     variants: [
       { id: "7465463709894-1", title: "Single Pack", price: 22.55, available: true },
       { id: "7465463709894-2", title: "Pack of 5", price: 31.57, available: true },
@@ -244,7 +244,7 @@ export const products: Product[] = [
     description: "These full-size EZ2C® polypropylene pages include page liners in solid black. Each liner attractively frames your photo presentation while preventing pictures on the other side from showing through. You can even write directly onto the white version (for best results, use RediSharp™ pens). Archival safe and guaranteed not to harm your photo surfaces. Full-sized pages with opaque liners Top-loading for easy insertion of photos Durable, 115 micron polypropylene Size: 9 5/8\" x 11 3/8\"; Fits standard-size 3-ring albums Format: Holds 4- 4\" x 6\" Sold in packages of 25.",
     price: 22.55,
     category: "photo-storage",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/products/ps202-10-511_xlgv.gif?v=1654534058"],
+    images: ["/images/products/ps202-10-511-xlgv-7bd77689.gif"],
     variants: [
       { id: "7465463611590-1", title: "Single Pack", price: 22.55, available: true },
       { id: "7465463611590-2", title: "Pack of 5", price: 31.57, available: true },
@@ -259,7 +259,7 @@ export const products: Product[] = [
     description: "Made of 5 mil PVC-free polypropylene that won't yellow with age, and each edge is heat-sealed so there's no glue to migrate to photos. Your sensitive prints and negatives stay safely protected from harmful dirt and dust particles, year after year. Takes up half the space of magnetic pages Crystal clear and non-distorting Drop-lip design provides easy access Size: 9 5/8\" x 11¼\" Fits 3-ring albums Format: Holds four 620/120 film strips Sold in packages of 25",
     price: 15.8,
     category: "photo-storage",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/products/large847.jpg?v=1654535614"],
+    images: ["/images/products/large847-da320fc5.jpg"],
     variants: [
       { id: "7465499164870-1", title: "Single Pack", price: 15.8, available: true },
       { id: "7465499164870-2", title: "Pack of 5", price: 22.12, available: true },
@@ -274,7 +274,7 @@ export const products: Product[] = [
     description: "The kit is enclosed in our Archival Document Case - the standard in archival storage. The letter sized flip-top document case provides easy access to your important documents, photos, and other valued items, while providing protection from dust and light. It is constructed from blue/gray acid-free, buffered board with a white liner. Metal edge, adhesive-free corners provide stacking strength and nylon pull string aids in removal from shelving. Included in the kit: 12 Archival File Folders, Letter Sized, made from acid and lignin free 10 pt. folder stock in light tan for exceptional strength and endurance; 10 Photo/Art Bags, 8.5” x 11” for crystal-clear, re-sealable archival storage and protection from dirt, dust, and fingerprints; 1 pair of Cotton Gloves , Genuine Bone Folder for folding and creasing, and pH Testing Pen to identify and separate acidic materials and avoid off-gassing.",
     price: 42.8,
     category: "photo-storage",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/ArchivalPreservationKit1.jpg?v=1697870742", "https://cdn.shopify.com/s/files/1/0535/4713/9270/files/ArchivalPreservationKit.jpg?v=1697870741", "https://cdn.shopify.com/s/files/1/0535/4713/9270/files/L735-2510K.jpg?v=1697870742"],
+    images: ["/images/products/archivalpreservationkit1-6d9e340a.jpg", "/images/products/archivalpreservationkit-495c8e97.jpg", "/images/products/l735-2510k-19f5fb76.jpg"],
     variants: [
       { id: "7841247101126-1", title: "Single Pack", price: 42.8, available: true },
       { id: "7841247101126-2", title: "Pack of 5", price: 59.92, available: true },
@@ -289,7 +289,7 @@ export const products: Product[] = [
     description: "Don't let inferior corners damage your important photos/art. Our Archival Photo Corners are .5\" and made from acid-free paper with safe adhesives that won't harm delicate photographic emulsions. Available in black, ivory or kraft. Price per package of 252 corners.",
     price: 7,
     category: "photo-storage",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/PhotoCorners_Ivory_PressureSensitive.jpg?v=1697715296", "https://cdn.shopify.com/s/files/1/0535/4713/9270/files/PhotoCorners_Ivory_PressureSensitive3.jpg?v=1697715296"],
+    images: ["/images/products/photocorners-ivory-pressuresensitive-91b416d3.jpg", "/images/products/photocorners-ivory-pressuresensitive3-f697ea5f.jpg"],
     variants: [
       { id: "7841245855942-1", title: "Single Pack", price: 7.0, available: true },
       { id: "7841245855942-2", title: "Pack of 5", price: 9.8, available: true },
@@ -304,7 +304,7 @@ export const products: Product[] = [
     description: "Don't let inferior corners damage your important photos/art. Our Archival Photo Corners are .5\" and made from acid-free paper with safe adhesives that won't harm delicate photographic emulsions. Available in black, ivory or kraft. Price per package of 252 corners.",
     price: 7,
     category: "photo-storage",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/PhotoCorners_Ivory_PressureSensitive_386496df-2406-4212-9618-bc0bc2950438.jpg?v=1697715458", "https://cdn.shopify.com/s/files/1/0535/4713/9270/files/PhotoCorners_Ivory_PressureSensitive1_807cd4e9-111b-44c7-bc04-7ee429402075.jpg?v=1697715458"],
+    images: ["/images/products/photocorners-ivory-pressuresensitive-386496df-2406-4212-9618-bc0bc2950438-6b48a88e.jpg", "/images/products/photocorners-ivory-pressuresensitive1-807cd4e9-111b-44c7-bc04-7ee429402075-ce5efcdf.jpg"],
     variants: [
       { id: "7841245757638-1", title: "Ivory - Single Pack", price: 7.0, available: true },
       { id: "7841245757638-2", title: "Ivory - Pack of 5", price: 9.8, available: true },
@@ -319,7 +319,7 @@ export const products: Product[] = [
     description: "This traditional interleaving material is translucent, acid-free, and unbuffered. Use glassine for a variety of conservation applications. The surface is very smooth and has a pH of 7.0. It's light weight makes it easy to fold yet it maintains its shape well. Often used for interleaving watercolor and charcoal drawings but is not recommended for long-term photographic storage. Price per package.",
     price: 75,
     category: "photo-storage",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/GlassineRoll.jpg?v=1697720004", "https://cdn.shopify.com/s/files/1/0535/4713/9270/files/UnbufferedInterleavingGlassine_25_40gsm.jpg?v=1697720004", "https://cdn.shopify.com/s/files/1/0535/4713/9270/files/UnbufferedInterleavingGlassine.jpg?v=1697720004"],
+    images: ["/images/products/glassineroll-cb896b99.jpg", "/images/products/unbufferedinterleavingglassine-25-40gsm-a7a7ac43.jpg", "/images/products/unbufferedinterleavingglassine-05a380f8.jpg"],
     variants: [
       { id: "7841244283078-1", title: "Single Pack", price: 75.0, available: true },
       { id: "7841244283078-2", title: "Pack of 5", price: 105.0, available: true },
@@ -334,7 +334,7 @@ export const products: Product[] = [
     description: "Manufactured from clear, high density, 4 mil, chemically inert archival polypropylene. Pages are designed to fit standard three ring binders including all our standard size albums. Price is per package. Holds 4 horizontal prints and 1 memo or negative strip, sheet size 9.5\" x 11\".",
     price: 52.2,
     category: "photo-storage",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/PhotoPage_Holds4Prints.jpg?v=1697721382"],
+    images: ["/images/products/photopage-holds4prints-4ae9f9af.jpg"],
     variants: [
       { id: "7841244184774-1", title: "Single Pack", price: 52.2, available: true },
       { id: "7841244184774-2", title: "Pack of 5", price: 73.08, available: true },
@@ -349,7 +349,7 @@ export const products: Product[] = [
     description: "These pressure sensitive Archival Polyester (Melinex or equivalent) Mounting Corners virtually disappear on the page, yet hold your photos and documents firmly in place. See-thru Archival Polyester Corners simply press into place and feature a safe acrylic adhesive backing. Use to display photographs, prints, postcards, trading cards and other items. Price per box of 240 corners.",
     price: 27.7,
     category: "photo-storage",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/MountingCorners_Mylar_PreformedFramers.jpg?v=1697795597"],
+    images: ["/images/products/mountingcorners-mylar-preformedframers-3c34cc08.jpg"],
     variants: [
       { id: "7841243791558-1", title: "Single Pack", price: 27.7, available: true },
       { id: "7841243791558-2", title: "Pack of 5", price: 38.78, available: true },
@@ -364,7 +364,7 @@ export const products: Product[] = [
     description: "These lint-free photo wipes will not scratch or fall apart. Great for prints, negatives, slides, lenses, etc. Ideal for use with PEC-12 Photo/Slide Cleaner. Price per package of 100 4'' x 4'' wipes.",
     price: 20.8,
     category: "photo-storage",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/925-0076.jpg?v=1697796102"],
+    images: ["/images/products/925-0076-c5f673e4.jpg"],
     variants: [
       { id: "7841243201734-1", title: "Single Pack", price: 20.8, available: true },
       { id: "7841243201734-2", title: "Pack of 5", price: 29.12, available: true },
@@ -379,7 +379,7 @@ export const products: Product[] = [
     description: "Use in albums or other permanent mounting applications. Simply slide the photograph into the appropriate size sleeve, remove the release liner from the pressure sensitive strips on the back of the sleeve and press into place. The crystal clear 2 mil archival polyester (Melinex or equivalent) creates an effective barrier against fingerprints and other hazards. Price per package.",
     price: 14,
     category: "photo-storage",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/PhotoMountingSleeve.webp?v=1697540095", "https://cdn.shopify.com/s/files/1/0535/4713/9270/files/PhotoMountingSleeve2.webp?v=1697540095", "https://cdn.shopify.com/s/files/1/0535/4713/9270/files/PhotoMountingSleeve3.webp?v=1697540096", "https://cdn.shopify.com/s/files/1/0535/4713/9270/files/PhotoMountingSleeve4.webp?v=1697540095"],
+    images: ["/images/products/photomountingsleeve-de5c5ac7.webp", "/images/products/photomountingsleeve2-f2e6fe34.webp", "/images/products/photomountingsleeve3-ef33daa7.webp", "/images/products/photomountingsleeve4-0b744935.webp"],
     variants: [
       { id: "42844697100486", title: "4\" X 6\" / 780-0406 / 25/PKG", price: 14, available: true },
       { id: "42844697133254", title: "5\" X 7\" / 780-0507 / 25/PKG", price: 17.9, available: true },
@@ -394,7 +394,7 @@ export const products: Product[] = [
     description: "Use these mounting strips for safe, hingeless mounting of artwork to mats. Sturdy and safe, Lineco Mounting Strips are made from conservation quality Archival Polyester (Melinex or equivalent) and acid-free paper with a self adhesive backing strip. Simply position the print or photograph in place and adhere strips to the mat. No adhesive ever comes in contact with the artwork. Instead, the art is cradled by inert archival polyester and is ready to be framed. Available in our regular 4\" strips and now in an economical 12\" strip. Both can be cut to just the right size for a particular job. Price per package",
     price: 23.3,
     category: "photo-storage",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/SeeThruMountingStrips.jpg?v=1697628709", "https://cdn.shopify.com/s/files/1/0535/4713/9270/files/SeeThruMountingStrips2.jpg?v=1697628709", "https://cdn.shopify.com/s/files/1/0535/4713/9270/files/SeeThruMountingStrips1.jpg?v=1697628709"],
+    images: ["/images/products/seethrumountingstrips-4cbf2053.jpg", "/images/products/seethrumountingstrips2-a29ccf0f.jpg", "/images/products/seethrumountingstrips1-3e95122d.jpg"],
     variants: [
       { id: "42844696740038", title: "1.25\" X 4\" / L533-4015 / 60/PKG", price: 23.3, available: true },
       { id: "42844696772806", title: "1.25\" X 4\" / L533-4015M / 12/PKG", price: 10, available: true },
@@ -409,7 +409,7 @@ export const products: Product[] = [
     description: "This clear archival polyester (Melinex or equivalent) film has many uses in the museum or library. Since this is an inert material, it may be safely used for encapsulating letters, documents, maps and prints. It may also be used for mat windows, interleaving, covering work tables and other archival applications. The sheets may be cut to special sizes upon request for a nominal fee.",
     price: 18.3,
     category: "photo-storage",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/ClearArchivalPolyesterFilm3mil.jpg?v=1697620469"],
+    images: ["/images/products/cleararchivalpolyesterfilm3mil-d8ddf8af.jpg"],
     variants: [
       { id: "42844696543430", title: "10\" X 12\" / 415-4031 / 25/PKG", price: 18.3, available: true },
       { id: "42844696576198", title: "12\" X 14\" / 415-4032 / 25/PKG", price: 24.4, available: true },
@@ -426,7 +426,7 @@ export const products: Product[] = [
     description: "These exclusive Dura-Clear Polypropylene Bags, also known as Photo / Art Bags, are acid-free (archivally safe) and have a variety of storage uses. From documents and ephemera to original art, prints, and photographs. Strong, yet very thin (.0017\" thickness) film gives maximum clarity for the items they contain. Self-adhesive flaps feature removable adhesive so they can be easily opened and resealed numerous times. Designed for either short or long term storage or shipping, these bags are also reusable, which makes them more environmentally friendly than other plastic enclosures. Opening on the first dimension listed. Price per package.",
     price: 8.7,
     category: "photo-storage",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/SelfSealingPhoto.jpg?v=1697629123", "https://cdn.shopify.com/s/files/1/0535/4713/9270/files/SelfSealingPho.jpg?v=1697629237"],
+    images: ["/images/products/selfsealingphoto-6942870c.jpg", "/images/products/selfsealingpho-294e4294.jpg"],
     variants: [
       { id: "7838729404614-1", title: "Single Pack", price: 8.7, available: true },
       { id: "7838729404614-2", title: "Pack of 5", price: 12.18, available: true },
@@ -441,7 +441,7 @@ export const products: Product[] = [
     description: "Basic supplies needed for simple book repair and cleaning. Use for book repair, and conservation applications. Click on the Features Tab to see full list of the Book Repair Kit contents. Kit Contains: Gummed Linen Book Repair Tape 1” x 36” Self-Adhesive Transparent Mending Tissue, 0.5” x 12ft. Genuine Bone Folder Document Cleaning Pad Neutral pH Adhesive 4 oz. Gum Eraser/Cleaner",
     price: 55.4,
     category: "document-sleeves",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/870-894a.jpg?v=1697799970", "https://cdn.shopify.com/s/files/1/0535/4713/9270/files/870-894.jpg?v=1697799970"],
+    images: ["/images/products/870-894a-ee02d570.jpg", "/images/products/870-894-81e3204c.jpg"],
     variants: [
       { id: "7841242906822-1", title: "Standard", price: 55.4, available: true },
       { id: "7841242906822-2", title: "Professional", price: 72.02, available: true },
@@ -456,7 +456,7 @@ export const products: Product[] = [
     description: "Our Document Cleaning Pads are recommended for cleaning dusty, dirty, or moldy paper items. These pads contain a soft, grit-free powder that absorbs and cleans surface dirt from paper. Price each. Additional Cleaning Powder also available in a 2 pound can.",
     price: 11.4,
     category: "document-sleeves",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/DocumentCleaningPads.jpg?v=1697739545", "https://cdn.shopify.com/s/files/1/0535/4713/9270/files/DocumentCleaningPads1.jpg?v=1697739545"],
+    images: ["/images/products/documentcleaningpads-49c1c166.jpg", "/images/products/documentcleaningpads1-5209cd57.jpg"],
     variants: [
       { id: "42850710421702", title: "2\" X 4.75\" / 782-1004 / EA", price: 11.4, available: true },
       { id: "42850710454470", title: "2\" X 3\" / 782-1004M / EA", price: 14.3, available: true },
@@ -471,7 +471,7 @@ export const products: Product[] = [
     description: "This very thin and transparent pressure sensitive document repair tape is non-yellowing, removable with solvents, and has a neutral pH. To use, dispense a length of tissue, place over the tear, and burnish with a bone folder. Working the adhesive into the tear causes the adhesive to strengthen the tear as well as cover and support the area around the tear. It has been thoroughly tested and approved by numerous government agencies and is a favorite of conservation minded professionals. For those charged with preservation of vital records, including city and town clerks as well as professional archivists, this product is invaluable. Price per box.",
     price: 16.1,
     category: "document-sleeves",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/DocumentRepairTape_SelfAdhesive.jpg?v=1697739729"],
+    images: ["/images/products/documentrepairtape-selfadhesive-86b63d03.jpg"],
     variants: [
       { id: "42850711797958", title: "1\" X 35' / 901-0198 / RL", price: 16.1, available: true },
       { id: "42850711830726", title: "1\" X 12' / 901-0198M / RL", price: 7, available: true },
@@ -486,7 +486,7 @@ export const products: Product[] = [
     description: "Atmospheric ozones and ultraviolet light as well as static electricity can be potentially lethal for CDs. These new Corrosion Intercept CD Pockets offer the protection from all three. Your music or your data can be protected from these harmful elements. The translucent archival polyester envelope allows you to see inside without removing the CD and subjecting it to handling or static charge. The static charge generated by walking across the carpet can be lethal for CDs if you touch the top of the CD before grounding yourself. Intercept is ESD safe and will allow you to discharge at a controlled rate, thereby protecting the CD.",
     price: 25.8,
     category: "document-sleeves",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/034-5555.jpg?v=1697871158"],
+    images: ["/images/products/034-5555-8486e0ce.jpg"],
     variants: [
       { id: "7841239400646-1", title: "Standard", price: 25.8, available: true },
       { id: "7841239400646-2", title: "Professional", price: 33.54, available: true },
@@ -501,7 +501,7 @@ export const products: Product[] = [
     description: "Archival print sleeves protect prints from moisture, fingerprints, scratching, dirt and harmful airborne pollutants. Sleeves are made of ultra-clear, acid-free and pvc-free polypropylene, and allow for easy viewing. Sleeves help prevent costly reprints due to damage, fading or excessive handling. Protect your prints the way professional photographers do for long term storage.",
     price: 13.4,
     category: "document-sleeves",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/PrintSleeves_ClearOpen_Polypropylene.jpg?v=1697615086", "https://cdn.shopify.com/s/files/1/0535/4713/9270/files/PrintSleeves_ClearOpen_Polypropylene1.jpg?v=1697615086"],
+    images: ["/images/products/printsleeves-clearopen-polypropylene-09df7a35.jpg", "/images/products/printsleeves-clearopen-polypropylene1-a21430fb.jpg"],
     variants: [
       { id: "42844695199942", title: "5\" X 7\" / AW14303-25 / 25/PKG", price: 13.4, available: true },
       { id: "42844695232710", title: "4\" X 6\" / AW14463-25 / 25/PKG", price: 16.3, available: true },
@@ -518,7 +518,7 @@ export const products: Product[] = [
     description: "Protect your photos, ephemera, maps and documents safely and easily between sheets of archival polyester (Melinex or equivalent) using no adhesives. These self-sealing L-Velopes support their contents and protect them from stress, dirt, fingerprints and atmospheric pollutants. Great for temporary display or items that need to be handled frequently. Self-sealing L-Velopes are easy to use; two adjacent sides open so sheet slips safely in, then flaps fold over to make a seal. The process is just as easily reversible with no damage to contents. Price per package of 5 L-Velopes. Other sizes available, see Related Items below.",
     price: 32.6,
     category: "document-sleeves",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/ArchivalPolyesterL-Velopes_SelfSealing.jpg?v=1697619049", "https://cdn.shopify.com/s/files/1/0535/4713/9270/files/ArchivalPolyesterL-Velopes_SelfSealing2.jpg?v=1697619049"],
+    images: ["/images/products/archivalpolyesterl-velopes-selfsealing-c3c5be91.jpg", "/images/products/archivalpolyesterl-velopes-selfsealing2-f9ecf34b.jpg"],
     variants: [
       { id: "42844694216902", title: "8\" X 10\" / L738-0810 / 5/PKG", price: 32.6, available: true },
       { id: "42844694249670", title: "8.5\" X 11\" / L738-0811 / 5/PKG", price: 32, available: true },
@@ -535,7 +535,7 @@ export const products: Product[] = [
     description: "Will hold 8-1/2 x 11 inch documents for safe, long-term storage and can be used in any of our binders. Our 3 mil polypropylene pages will prevent photocopy ink transfers common with PVC vinyl pages. Lighter weight page protectors allow more pages per album. Sold in packages of 50.",
     price: 16.75,
     category: "document-sleeves",
-    images: ["https://cdn.shopify.com/s/files/1/0673/4669/4401/files/Poly-protector.jpg?v=1743514178"],
+    images: ["/images/products/poly-protector-910e60b4.jpg"],
     variants: [
       { id: "8167753613569-1", title: "Standard", price: 16.75, available: true },
       { id: "8167753613569-2", title: "Professional", price: 21.78, available: true },
@@ -550,7 +550,7 @@ export const products: Product[] = [
     description: "The Reinforced L-Sleeve is an excellent storage solution for protecting letters, documents, photographs, prints, and thinner pamphlets when extra support is needed, and display of the front (recto) side is important. Our popular, crystal clear Archival Polyester L-Sleeve is given extra stability by inserting your choice of archival boards–our 40-point Sandstone or our acrylic coated Gray/White Pamphlet Board. Reinforced L-Sleeves are often housed in boxes, such as our Drop-Front Storage Boxes or our Archival Document Cases. “To fit” sizing represents your photo or document. L-Sleeve is actually slightly larger in both dimensions. SOLD IN PACKS OF 5! Specifications: Choose 40-point Sandstone Archival Board or 56-point High-Density Acrylic-Coated Gray/White Pamphlet Board Boards are 8.5 pH (buffered with a 3% calcium carbonate reserve) and has non-detectable lignin. Polyester meets standards for plastic enclosures in ISO 18902. Board is attached to the sleeve with 3 mil Archival Polyester. Passes Photo Activity Test (PAT) and meets ISO 18902 standards for plastic enclosures.",
     price: 17.41,
     category: "document-sleeves",
-    images: ["https://cdn.shopify.com/s/files/1/0673/4669/4401/files/Reinforced_L_Sleeve4.jpg?v=1743514187"],
+    images: ["/images/products/reinforced-l-sleeve4-bf8bc649.jpg"],
     variants: [
       { id: "44392955969793", title: "40pt Sandstone / 4\"x5\"", price: 17.41, available: true },
       { id: "44392956002561", title: "40pt Sandstone / 4\"x6\"", price: 17.57, available: true },
@@ -567,7 +567,7 @@ export const products: Product[] = [
     description: "Crystal clear Archival Polyester Envelopes are the perfect way to protect documents, photos, letters, manuscripts, maps, prints, posters, comic books, and certificates from the damaging effects of pollutants, fingerprints and dust. They are made from uncoated film, which is strong, uniform, dimensionally stable and inert. The film surface is highly polished to give excellent brilliance and clarity which allows for your documents or photos to be viewed and even scanned without removing from the sleeve. The material will not adhere to photographs. Envelopes are heat sealed on three sides, with one short side open. If you’d rather have your envelope “open long,” just let us know. “To fit” sizing represents your photo or document. Envelope is actually slightly larger in both dimensions. SOLD IN PACKS OF 10! Specifications: 3 mil Archival Polyester Passes Photo Activity Test (PAT) Meets standards for plastic enclosures in ISO 18902. Contains no surface coatings that could react with inks, adhesives, or paper ingredients. There are no internal additives such as plasticizers, antioxidants, or UV inhibitors.",
     price: 18.56,
     category: "document-sleeves",
-    images: ["https://cdn.shopify.com/s/files/1/0673/4669/4401/files/Archival-Polyester-Envelope.jpg?v=1743514188", "https://cdn.shopify.com/s/files/1/0673/4669/4401/files/Archival-Polyester-Envelope2.jpg?v=1743514188", "https://cdn.shopify.com/s/files/1/0673/4669/4401/files/Archival-Polyester-Envelope3.jpg?v=1743514189"],
+    images: ["/images/products/archival-polyester-envelope-f1756d98.jpg", "/images/products/archival-polyester-envelope2-9dbd583b.jpg", "/images/products/archival-polyester-envelope3-3d2d0678.jpg"],
     variants: [
       { id: "44392943419649", title: "3.5\"x5\"", price: 18.56, available: true },
       { id: "44392943452417", title: "4\"x5\"", price: 18.56, available: true },
@@ -584,7 +584,7 @@ export const products: Product[] = [
     description: "This preservation storage solution is great for fragile single signatures, filing music scores with parts, documents and photos. The .020 board reinforcement is tucked inside with the envelope with the flap tucked over it. Your collection item is placed inside the protective sleeve which gently slides into the reinforced envelope for safe keeping. For easy sleeve removal, pull the envelope tab and the sleeve slides right out. SOLD IN PACKS OF 10!",
     price: 21.46,
     category: "document-sleeves",
-    images: ["https://cdn.shopify.com/s/files/1/0673/4669/4401/files/Reinforced_Envelope_with_Sleeve.jpg?v=1743514192", "https://cdn.shopify.com/s/files/1/0673/4669/4401/files/Reinforced_L_Sleeve3.jpg?v=1743514192", "https://cdn.shopify.com/s/files/1/0673/4669/4401/files/Reinforced_L_Sleeve5.jpg?v=1743514192"],
+    images: ["/images/products/reinforced-envelope-with-sleeve-00d67cc8.jpg", "/images/products/reinforced-l-sleeve3-6d8a0adb.jpg", "/images/products/reinforced-l-sleeve5-404c4e53.jpg"],
     variants: [
       { id: "44392936046849", title: "6\"x9\"", price: 21.46, available: true },
       { id: "44392936079617", title: "6-3/4\"x9-1/2\"", price: 22.06, available: true },
@@ -601,7 +601,7 @@ export const products: Product[] = [
     description: "The .010 sandstone archival board protective sleeve alleviates damage during insertion and removal and allows the document to slide smoothly into the envelope for safe keeping. SOLD IN PACKS OF 10!",
     price: 8.36,
     category: "document-sleeves",
-    images: ["https://cdn.shopify.com/s/files/1/0673/4669/4401/products/MANUFOL-6.png?v=1743514199"],
+    images: ["/images/products/manufol-6-a3e4ab62.png"],
     variants: [
       { id: "44387000844545", title: "5-3/4\"x9\"", price: 8.36, available: true },
       { id: "44387000877313", title: "6-3/4\"x10\"", price: 8.62, available: true },
@@ -618,7 +618,7 @@ export const products: Product[] = [
     description: "Apollo Tissues are the lighter-weight versions of the Photographic Storage Papers, but made of a heavier bond than Wrapping Tissue. The 2.5mil. (45g/m2) weight provides a strong, crisp tissue with good transparency. We watermark each sheet to identify the presence or absence of the buffering agent. Passes P.A.T. 100 per package",
     price: 66.59,
     category: "preservation-supplies",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/products/large505.jpg?v=1654531944"],
+    images: ["/images/products/large505-e65e4a7c.jpg"],
     variants: [
       { id: "7465443492038-1", title: "Standard", price: 66.59, available: true },
       { id: "7465443492038-2", title: "Professional", price: 89.9, available: true },
@@ -633,7 +633,7 @@ export const products: Product[] = [
     description: "Protect historical and sentimental keepsakes in our popular polyethylene Storage Bags. These transparent bags allow clear viewing and safe storage for frequently viewed prints, historical documents and other collectibles. Great for galleries and shops that store prints in bins. 2 to 3mil. weight with a 1\" lip edge. Opens short side. 100 bags/package",
     price: 13,
     category: "preservation-supplies",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/products/large1937.jpg?v=1654536211"],
+    images: ["/images/products/large1937-22e4364b.jpg"],
     variants: [
       { id: "7465505751238-1", title: "Standard", price: 13.0, available: true },
       { id: "7465505751238-2", title: "Professional", price: 17.55, available: true },
@@ -648,7 +648,7 @@ export const products: Product[] = [
     description: "Protect historical and sentimental keepsakes in our popular polyethylene Storage Bags. These transparent bags allow clear viewing and safe storage for frequently viewed prints, historical documents and other collectibles. Great for galleries and shops that store prints in bins. 2 to 3mil. weight with a 1\" lip edge. Opens short side. 100 bags/package",
     price: 31.95,
     category: "preservation-supplies",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/products/large121.jpg?v=1654536187"],
+    images: ["/images/products/large121-a3fbf8c0.jpg"],
     variants: [
       { id: "7465505521862-1", title: "Standard", price: 31.95, available: true },
       { id: "7465505521862-2", title: "Professional", price: 43.13, available: true },
@@ -663,7 +663,7 @@ export const products: Product[] = [
     description: "Our acid-free Linen Tape is perfect for hinging large window mats to backing boards or for bookbinding. It's made of acid-free, Cambric-quality, tightly-woven linen, manufactured to our exacting specifications. Also has a pH-neutral, water-activated adhesive.",
     price: 22.55,
     category: "preservation-supplies",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/products/large85.jpg?v=1654531731", "https://cdn.shopify.com/s/files/1/0535/4713/9270/files/nrsjctg0cql2v1t4dv15arz2-large.jpg?v=1719939459"],
+    images: ["/images/products/large85-ecd00124.jpg", "/images/products/nrsjctg0cql2v1t4dv15arz2-large-7da2a323.jpg"],
     variants: [
       { id: "7465441329350-1", title: "Standard", price: 22.55, available: true },
       { id: "7465441329350-2", title: "Professional", price: 30.44, available: true },
@@ -678,7 +678,7 @@ export const products: Product[] = [
     description: "Protect historical and sentimental keepsakes in these Heavyweight 4mil Polyethylene Storage Bags. Transparent bags assure superb storage for frequently-handled prints. 100/pkg Great for galleries & shops that sell prints in bins. 4mil. weight with a 1\" lip edge. Opens short side. Dimensions are +/-1/8\".",
     price: 49.95,
     category: "preservation-supplies",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/products/large581.jpg?v=1654534955"],
+    images: ["/images/products/large581-abe493ce.jpg"],
     variants: [
       { id: "7465475735750-1", title: "Standard", price: 49.95, available: true },
       { id: "7465475735750-2", title: "Professional", price: 67.43, available: true },
@@ -693,7 +693,7 @@ export const products: Product[] = [
     description: "When a buffered tissue is not acceptable, our non-buffered Renaissance Tissue is the ideal liner choice. This is the lighter-weight version of the Photographic Storage Papers, but made of a heavier-bond than wrapping tissue. For use with albumen, cyanotype, dye transfer, color prints (chromogenic) and textiles. The 2.5mil. (45g/m2) weight provides a strong, crisp tissue with good transparency. We watermark each sheet to identify the presence or absence of the buffering agent. All papers pass P.A.T.100/pkg",
     price: 9.95,
     category: "preservation-supplies",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/products/large492.jpg?v=1654536476"],
+    images: ["/images/products/large492-23807b4f.jpg"],
     variants: [
       { id: "7465509060806-1", title: "Standard", price: 9.95, available: true },
       { id: "7465509060806-2", title: "Professional", price: 13.43, available: true },
@@ -708,7 +708,7 @@ export const products: Product[] = [
     description: "When a buffered paper is not acceptable, our non-buffered Renaissance Paper is the ideal liner choice. For use with albumen, cyanotype, dye transfer, color prints (chromogenic) and textiles. Renaissance Paper™ is perfect for photos, document interleaving, xerography, envelope-making and lining. The papers are made of acid and lignin-free 80lb. text weight with 25% cotton fiber, less than .0008% reducible sulfur content, and a smooth white surface. We watermark each sheet to identify the presence or absence of the buffering agent. All papers pass P.A.T. 100 per package",
     price: 12.95,
     category: "preservation-supplies",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/products/large135.jpg?v=1654536472"],
+    images: ["/images/products/large135-1dbfdcaa.jpg"],
     variants: [
       { id: "7465508995270-1", title: "Standard", price: 12.95, available: true },
       { id: "7465508995270-2", title: "Professional", price: 17.48, available: true },
@@ -723,7 +723,7 @@ export const products: Product[] = [
     description: "Everything you need to mount graphics and original art using wheat starch and paper hinges. This kit contains a 2 oz. jar of unmodified Wheat Starch Adhesive, enough heavyweight Mulberry Paper to make approximately 150 hinges, a 1'' x 10'' roll of pressure sensitive linen tape for hinging mats, a blotter and a polyester sheet. Complete instructions included. Price per kit.",
     price: 49.7,
     category: "preservation-supplies",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/L533-2000.jpg?v=1697800217"],
+    images: ["/images/products/l533-2000-532e5996.jpg"],
     variants: [
       { id: "7842415739078-1", title: "Standard", price: 49.7, available: true },
       { id: "7842415739078-2", title: "Professional", price: 67.1, available: true },
@@ -738,7 +738,7 @@ export const products: Product[] = [
     description: "Satin Hinging/Finishing Tape is often used for joining box edges, adding a finishing touch to the edges of boards or hinging album pages. These self-adhesive tapes are attractive and easy to use. Satin tapes with low luster finish are available in 2 colors. Price per roll.",
     price: 21.6,
     category: "preservation-supplies",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/533-1084.jpg?v=1697871640"],
+    images: ["/images/products/533-1084-39e11274.jpg"],
     variants: [
       { id: "7842415640774-1", title: "Standard", price: 21.6, available: true },
       { id: "7842415640774-2", title: "Professional", price: 29.16, available: true },
@@ -753,7 +753,7 @@ export const products: Product[] = [
     description: "Satin Hinging/Finishing Tape is often used for joining box edges, adding a finishing touch to the edges of boards or hinging album pages. These self-adhesive tapes are attractive and easy to use. Satin tapes with low luster finish are available in 2 colors. Price per roll.",
     price: 21.6,
     category: "preservation-supplies",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/533-1082.jpg?v=1697870327"],
+    images: ["/images/products/533-1082-aa9ef638.jpg"],
     variants: [
       { id: "7842415608006-1", title: "Standard", price: 21.6, available: true },
       { id: "7842415608006-2", title: "Professional", price: 29.16, available: true },
@@ -768,7 +768,7 @@ export const products: Product[] = [
     description: "With a simple swipe of our pH testing Pen, you can determine whether the paper and board you are using may be acidic. Easy to use, simply draw a small line on the material you wish to test. The line drawn will turn purple on most papers if there is an indication of pH neutrality. A clear or yellow color indicates the material may be unsuitable for conservation purposes. Paper can be reasonably long-lived if its pH is 6.0 or higher, especially if it is well made and carefully used and stored. In order to last for centuries in today's polluted air, it must have an alkaline reserve and this usually means a pH of 7.0 or greater. Please note: This is a pH indicator only. Unreliable results may occur on colored, coated, or unbuffered materials. Price each.",
     price: 10,
     category: "preservation-supplies",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/pHTestingPen.jpg?v=1697733501"],
+    images: ["/images/products/phtestingpen-0f1eacdc.jpg"],
     variants: [
       { id: "7841243922630-1", title: "Standard", price: 10.0, available: true },
       { id: "7841243922630-2", title: "Professional", price: 13.5, available: true },
@@ -783,7 +783,7 @@ export const products: Product[] = [
     description: "Genuine linen tape is closely woven for strength; 0.375\" width accommodates most popular size books. A must have for every bookbinder, book conservator, or book arts enthusiast. Price per roll.",
     price: 15.6,
     category: "preservation-supplies",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/BindingTape.jpg?v=1697734643"],
+    images: ["/images/products/bindingtape-0ab9d6b9.jpg"],
     variants: [
       { id: "7841242513606-1", title: "Standard", price: 15.6, available: true },
       { id: "7841242513606-2", title: "Professional", price: 21.06, available: true },
@@ -798,7 +798,7 @@ export const products: Product[] = [
     description: "Our’ exclusive Perma/Dur (a contraction for Permanent and Durable) is an excellent archival quality, acid-free paper with a 3% calcium carbonate buffer offered at a moderate price. It is a premium quality paper with a potential life of over 300 years. Perma/Dur Bond is an excellent choice for reproductions, thesis reports or books, or anywhere durability and longevity are a factor. Ideal for laser printing, ink jet printing or xerographic or lithographic processes. Standard size sheets, including European A4 size, are available. In addition to standard size sheets, we offer Perma/Dur in large sheets that are perfect for wrapping and interleaving prints and drawings. A favorite of archivists and conservators. The same quality paper is also offered in rolls.",
     price: 50,
     category: "preservation-supplies",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/678-8511.jpg?v=1697796268"],
+    images: ["/images/products/678-8511-0dea46a2.jpg"],
     variants: [
       { id: "7841241399494-1", title: "Standard", price: 50.0, available: true },
       { id: "7841241399494-2", title: "Professional", price: 67.5, available: true },
@@ -813,7 +813,7 @@ export const products: Product[] = [
     description: "Ideal for making conservation hinges for a wide variety of art. High quality, strong (weight 52 gsm) Japanese paper offered in convenient rolls of 1\" x 100ft. For use with wheat/rice starch or methyl cellulose homemade paste. For a non-adhesive mounting method, paper slings or paper photo corners are simple to make and adhere with archival tapes.",
     price: 20.6,
     category: "preservation-supplies",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/MulberryHingingPaper.jpg?v=1697712720", "https://cdn.shopify.com/s/files/1/0535/4713/9270/files/MulberryHingingPaper3.jpg?v=1697712720", "https://cdn.shopify.com/s/files/1/0535/4713/9270/files/MulberryHingingPaper2.jpg?v=1697712720", "https://cdn.shopify.com/s/files/1/0535/4713/9270/files/MulberryHingingPaper1.jpg?v=1697712720"],
+    images: ["/images/products/mulberryhingingpaper-46de0883.jpg", "/images/products/mulberryhingingpaper3-0e04bb08.jpg", "/images/products/mulberryhingingpaper2-2b5ee8c5.jpg", "/images/products/mulberryhingingpaper1-5f3be219.jpg"],
     variants: [
       { id: "7841240776902-1", title: "Standard", price: 20.6, available: true },
       { id: "7841240776902-2", title: "Professional", price: 27.81, available: true },
@@ -828,7 +828,7 @@ export const products: Product[] = [
     description: "Professional archival-grade marking pens designed for labeling photographs, documents, and archival materials. The acid-free, pigment-based ink is specifically formulated to be non-bleeding and photo-safe, making it ideal for writing on the backs of photographs, labeling archival sleeves, and documenting family history materials. Each pen features a fine tip for precise writing that will not feather or fade over time. Trusted by archivists and family historians for safe, permanent identification of precious family documents and photographs.",
     price: 4.99,
     category: "preservation-supplies",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/products/red-film-print-marking-pen.jpg", "https://cdn.shopify.com/s/files/1/0535/4713/9270/products/blue-film-print-marking-pen.jpg"],
+    images: ["/images/products/large216-73a8f91f-15e6-4ff8-b2d2-22fe4d2c2485-c193aa89.jpg", "/images/products/large216-52cd6d69-37be-4316-ac6f-27de8a585148-150628ff.jpg"],
     variants: [
       { id: "pen-red", title: "Red Ink - Fine Tip", price: 4.99, available: true },
       { id: "pen-blue", title: "Blue Ink - Fine Tip", price: 4.99, available: true },
@@ -843,7 +843,7 @@ export const products: Product[] = [
     description: "Choose the museum mounting wax best suited to your collection. Museum Wax is a special blend of microcrystalline waxes that protect your valuable collections from bumps, quakes and jolts caused by high visitor traffic, mechanical vibrations, or earthquakes. Safe for use on crystal, porcelain, marble, glass, ceramic and wood finishes. It performs well as a temporary ''glue'' to hold items in place while being cleaned, repaired or photographed. Crystal Clear Museum Gel is the first clear, invisible, and temporary adhesive for securing your most prized decorative collections. At first touch, Clear Museum Gel does not feel sticky as you might expect. The material is actually a plastic liquid that is thixotropic (a liquid that flows into a more solid thin film). The gel-like density begins to flow based on the force of gravity and conforms to the weight and size of the object you are securing. The gel takes about 30 to 60 minutes for a complete adherence and during that time, reshapes itself to the bottom of the object being secured. To remove, simply twist the object gently and lift. Any remaining gel can be rolled away with your fingers.",
     price: 24.8,
     category: "preservation-supplies",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/085-3311.jpg?v=1697784380", "https://cdn.shopify.com/s/files/1/0535/4713/9270/files/MuseumMountingWaxes.jpg?v=1697784380"],
+    images: ["/images/products/085-3311-14643eb9.jpg", "/images/products/museummountingwaxes-162607b5.jpg"],
     variants: [
       { id: "7841247264966-1", title: "Standard", price: 24.8, available: true },
       { id: "7841247264966-2", title: "Professional", price: 33.48, available: true },
@@ -858,7 +858,7 @@ export const products: Product[] = [
     description: "Unbuffered tissue is acid-free and is recommended for use with protein based materials such as leather and pure silk. Cyanotype, dry transfer or chromogenic prints also require unbuffered tissue. This tissue is an excellent choice for separating prints, drawings or lithographs and protecting artifacts. Textile conservators and archivists highly recommend using unbuffered tissue for wrapping, stuffing, and interleaving. Very thin (.001) tissue for maximum translucency. Available in packages of 100 sheets or rolls.",
     price: 15.3,
     category: "preservation-supplies",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/UnbufferedAcidFreeTissue_Sheets.jpg?v=1697630977"],
+    images: ["/images/products/unbufferedacidfreetissue-sheets-e507bc3f.jpg"],
     variants: [
       { id: "7838729437382-1", title: "Standard", price: 15.3, available: true },
       { id: "7838729437382-2", title: "Professional", price: 20.66, available: true },
@@ -873,7 +873,7 @@ export const products: Product[] = [
     description: "Archival Products’ 80 lb. acid-free buffered paper folders work great for filing documents, pamphlets, prints and photographs. The white pH neutral folder is available in three convenient sizes in packages of 25. Passes Photo Activity Test (PAT) per ISO 14523:1999 SOLD IN PACKS OF 25!",
     price: 4.52,
     category: "preservation-supplies",
-    images: ["https://cdn.shopify.com/s/files/1/0673/4669/4401/files/Light_Weight_Acid-Free_Paper_Folders.jpg?v=1743514181"],
+    images: ["/images/products/light-weight-acid-free-paper-folders-0c22096d.jpg"],
     variants: [
       { id: "44414944411905", title: "9\"x6-1/2\"", price: 4.52, available: true },
       { id: "44414944444673", title: "11-3/4\"x9-1/2\"", price: 8.13, available: true },
@@ -888,7 +888,7 @@ export const products: Product[] = [
     description: "The ideal starter kit for anyone working with glue, from beginner bookbinders to expert paper artists. Basic glue brushes, bone folder for smoothing and our best acid-free adhesive that is strong and flexible, dries quickly and becomes clear.",
     price: 29.2,
     category: "family-history-journals",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/BooksByHandGlueingKit.jpg?v=1697784038", "https://cdn.shopify.com/s/files/1/0535/4713/9270/files/BooksByHandGlueingKit1.jpg?v=1697784038"],
+    images: ["/images/products/booksbyhandglueingkit-e3169f71.jpg", "/images/products/booksbyhandglueingkit1-03dc1503.jpg"],
     variants: [
       { id: "7841245659334-1", title: "Single", price: 29.2, available: true },
       { id: "7841245659334-2", title: "Set of 3", price: 36.5, available: true },
@@ -903,7 +903,7 @@ export const products: Product[] = [
     description: "This Just-The-Pieces kit makes a Blank Book with 24 Ivory pages. Overall size: 5.25\" x 7.25\". See Resources Tab for downloadable instructions. Kit includes: pre-cut board and pages. You will need decorative paper, bookcloth and inside cover lining to finish this book. It provides an economical way to be creative with cover materials/decorations of your own choice.",
     price: 14.2,
     category: "family-history-journals",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/JTPBlankBook.jpg?v=1697740076"],
+    images: ["/images/products/jtpblankbook-7c5f28ae.jpg"],
     variants: [
       { id: "7841244971206-1", title: "Single", price: 14.2, available: true },
       { id: "7841244971206-2", title: "Set of 3", price: 17.75, available: true },
@@ -918,7 +918,7 @@ export const products: Product[] = [
     description: "Books by Hand Just the Pieces kit for making an Accordion Album with black or ivory pages. Overall size: 5.25\" x 7.25\". See Resources Tab for downloadable instructions. Kit includes: easy-to-follow assembly instructions, pre-cut binders board, and pages. You will need decorative paper, bookcloth and ribbon to finish this Album .",
     price: 8.1,
     category: "family-history-journals",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/12864-1089-M-4ww.jpg?v=1697871894"],
+    images: ["/images/products/12864-1089-m-4ww-99c7084b.jpg"],
     variants: [
       { id: "7841244938438-1", title: "Single", price: 8.1, available: true },
       { id: "7841244938438-2", title: "Set of 3", price: 10.12, available: true },
@@ -933,7 +933,7 @@ export const products: Product[] = [
     description: "Use this kit to make two Mini Hard Bound Sewn Books. Overall size: 3.25\" x 3.75\". See Resources Tab for downloadable instructions. Kit includes: easy-to-follow assembly instructions, precut binders board, decorative paper, pages, bookcloth and end leaf papers.",
     price: 15.4,
     category: "family-history-journals",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/BBHK154-16.jpg?v=1697795676"],
+    images: ["/images/products/bbhk154-16-d0ab0666.jpg"],
     variants: [
       { id: "7841244643526-1", title: "Single", price: 15.4, available: true },
       { id: "7841244643526-2", title: "Set of 3", price: 19.25, available: true },
@@ -948,7 +948,7 @@ export const products: Product[] = [
     description: "Use this kit to make a Mini Wild Accordion. Overall size: 4.25\" x 4.25\". See Resources Tab for downloadable instructions. Kit includes: easy-to-follow assembly instructions, precut binders board, decorative paper, pages, and ribbon.",
     price: 12.8,
     category: "family-history-journals",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/BBHK153-16.jpg?v=1697795276"],
+    images: ["/images/products/bbhk153-16-9622a4ca.jpg"],
     variants: [
       { id: "42850713600198", title: "4.25\" X 4.25\" / BBHK153-16", price: 12.8, available: true },
       { id: "42850713632966", title: "Blank 4.25\" X 4.25\" / BBHK153-P", price: 13.2, available: true },
@@ -963,7 +963,7 @@ export const products: Product[] = [
     description: "Use this kit to make three perfect bound Mini Books. Overall sizes are: 1.5\" x 2\", 2.5\" x 2.5\" and 2.5\" x 3.75\". See Resources Tab for downloadable instructions. Kit includes: easy-to-follow assembly instructions, precut binders board, decorative paper, pages, and end leaf papers.",
     price: 16.1,
     category: "family-history-journals",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/MiniKit_MiniBks3SizesPerfectBound.jpg?v=1697795795"],
+    images: ["/images/products/minikit-minibks3sizesperfectbound-a77ffce7.jpg"],
     variants: [
       { id: "7841244512454-1", title: "Single", price: 16.1, available: true },
       { id: "7841244512454-2", title: "Set of 3", price: 20.12, available: true },
@@ -978,7 +978,7 @@ export const products: Product[] = [
     description: "Now your favorite kits are available with blank covers! Great for kids, students, artists, crafters, anyone with a desire to create. You can color, paint, or draw right on the cover, or you can glue a decorative covering of your choice. Kits include all materials needed to complete a beautiful professional quality project.",
     price: 31.7,
     category: "family-history-journals",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/BBHK127-P.jpg?v=1697784681"],
+    images: ["/images/products/bbhk127-p-23a887ef.jpg"],
     variants: [
       { id: "7841244414150-1", title: "Single", price: 31.7, available: true },
       { id: "7841244414150-2", title: "Set of 3", price: 39.62, available: true },
@@ -993,7 +993,7 @@ export const products: Product[] = [
     description: "The perfect kit for beginner bookbinders and craft makers. All tools are carefully selected for quality and are easy to use. Click on the Features Tab to see full list of the Bookbinding Tool Kit contents.",
     price: 44,
     category: "family-history-journals",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/BookbindingToolKit.jpg?v=1697736373", "https://cdn.shopify.com/s/files/1/0535/4713/9270/files/BookbindingToolKit1.jpg?v=1697736373"],
+    images: ["/images/products/bookbindingtoolkit-296785e7.jpg", "/images/products/bookbindingtoolkit1-91406864.jpg"],
     variants: [
       { id: "7841244348614-1", title: "Single", price: 44.0, available: true },
       { id: "7841244348614-2", title: "Set of 3", price: 55.0, available: true },
@@ -1008,7 +1008,7 @@ export const products: Product[] = [
     description: "The perfect kit for beginner bookbinders and craft makers. All tools are carefully selected for quality and are easy to use. Click on the Features Tab to see full list of the Bookbinding Tool Kit contents. Kit contains: • Heavy duty and light duty awls for making holes • 6\" bone folder for paper folding • 1/2\" bristle brush for paste and glue • 3 bookbinding needles • 10 yards of 100% linen thread • beeswax for thread",
     price: 44.9,
     category: "family-history-journals",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/870-893.jpg?v=1697736614"],
+    images: ["/images/products/870-893-37318671.jpg"],
     variants: [
       { id: "7841242874054-1", title: "Single", price: 44.9, available: true },
       { id: "7841242874054-2", title: "Set of 3", price: 56.12, available: true },
@@ -1023,7 +1023,7 @@ export const products: Product[] = [
     description: "Constructed from our acid-free, buffered corrugated board, these ready-to-assemble storage cartons ship flat and snap together using no adhesives or tools. Double thick bottom panels provide exceptional strength for letter or legal size documents or folders. Sold in packages of 5 or 25.",
     price: 105.8,
     category: "family-history-journals",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/LinecoRTAArchivalRecordStorageCarton_BlueGray_Corrugated.jpg?v=1697635978"],
+    images: ["/images/products/linecortaarchivalrecordstoragecarton-bluegray-corrugated-3dc824f7.jpg"],
     variants: [
       { id: "42848378224838", title: "12\" X 15\" X 10\" / L613-0775 / 5/PKG", price: 105.8, available: true },
       { id: "42848378257606", title: "12\" X 15\" X 10\" / L613-0725 / 25/PKG.", price: 457.2, available: true },
@@ -1039,7 +1039,7 @@ export const products: Product[] = [
     description: "Constructed from our acid-free, buffered corrugated board, these ready-to-assemble storage cartons ship flat and snap together using no adhesives or tools. Double thick bottom panels provide exceptional strength for letter or legal size documents or folders. Sold in packages of 5 or 25.",
     price: 133.7,
     category: "family-history-journals",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/LinecoRTAArchivalRecordStorageCarton_Tan_Corrugated.jpg?v=1697633528"],
+    images: ["/images/products/linecortaarchivalrecordstoragecarton-tan-corrugated-8cb925c7.jpg"],
     variants: [
       { id: "42848377864390", title: "12\" X 15\" X 10\" / L540-0775 / 5/PKG", price: 133.7, available: true },
       { id: "42848377897158", title: "12\" X 15\" X 10\" / L540-0725 / 25/PKG.", price: 379.6, available: true },
@@ -1055,7 +1055,7 @@ export const products: Product[] = [
     description: "Use this kit to make three Japanese Stab Binding books with 16 pages. Overall size: 4\" x 6\". See Resources Tab for downloadable instructions. Kit includes: easy-to-follow assembly instructions, precut binders board, bookcloth, decorative paper, thread and needle, pages.",
     price: 28,
     category: "family-history-journals",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/KitJapaneseStabBinding.jpg?v=1697739715", "https://cdn.shopify.com/s/files/1/0535/4713/9270/files/KitJapaneseStabBinding1.jpg?v=1697739715"],
+    images: ["/images/products/kitjapanesestabbinding-d7bed262.jpg", "/images/products/kitjapanesestabbinding1-7acf5f0c.jpg"],
     variants: [
       { id: "42844105900230", title: "Blank  4\" X 6\" / BBHK120-P / EA", price: 28, available: true },
       { id: "42844105965766", title: "Dragonflies    Peacock and Art Nouveau 4\" X 6\" / BBHK120-A / EA", price: 26.3, available: true },
@@ -1071,7 +1071,7 @@ export const products: Product[] = [
     description: "These archival Clear Sealable Bags provide protection from moisture, fingerprints and airborne pollutants without sacrificing the need for maximum visibility of the contents. These 1.5mill enclosures are designed to hold matted artwork using both 4-ply mat and backing board. The bags are open on the long dimension and provide easy access to your artwork. The resealable strip is located on the body of the bag - not the flap - to avoid an accidental contact with the adhesive.",
     price: 10.75,
     category: "heirloom-storage",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/products/large1915.jpg?v=1654537484"],
+    images: ["/images/products/large1915-d4d44884.jpg"],
     variants: [
       { id: "7465519317190-1", title: "Small", price: 10.75, available: true },
       { id: "7465519317190-2", title: "Medium", price: 13.97, available: true },
@@ -1086,7 +1086,7 @@ export const products: Product[] = [
     description: "These archival Clear Sealable Bags provide protection from moisture, fingerprints and airborne pollutants without sacrificing the need for maximum visibility of the contents. These 1.5mill enclosures are designed to hold matted artwork using both 4-ply mat and backing board. The bags are open on the long dimension and provide easy access to your artwork. The resealable strip is located on the body of the bag - not the flap - to avoid an accidental contact with the adhesive.",
     price: 12.45,
     category: "heirloom-storage",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/products/large2724.jpg?v=1654537479"],
+    images: ["/images/products/large2724-0697bbab.jpg"],
     variants: [
       { id: "7465519284422-1", title: "Small", price: 12.45, available: true },
       { id: "7465519284422-2", title: "Medium", price: 16.18, available: true },
@@ -1101,7 +1101,7 @@ export const products: Product[] = [
     description: "These archival Clear Sealable Bags provide protection from moisture, fingerprints and airborne pollutants without sacrificing the need for maximum visibility of the contents. These 1.5mill enclosures are designed to hold matted artwork using both 4-ply mat and backing board. The bags are open on the long dimension and provide easy access to your artwork. The resealable strip is located on the body of the bag - not the flap - to avoid an accidental contact with the adhesive.",
     price: 15.85,
     category: "heirloom-storage",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/products/large1916.jpg?v=1654537439"],
+    images: ["/images/products/large1916-fc806050.jpg"],
     variants: [
       { id: "7465518923974-1", title: "Small", price: 15.85, available: true },
       { id: "7465518923974-2", title: "Medium", price: 20.61, available: true },
@@ -1116,7 +1116,7 @@ export const products: Product[] = [
     description: "These archival Clear Sealable Bags provide protection from moisture, fingerprints and airborne pollutants without sacrificing the need for maximum visibility of the contents. These 1.5mill enclosures are designed to hold matted artwork using both 4-ply mat and backing board. The bags are open on the long dimension and provide easy access to your artwork. The resealable strip is located on the body of the bag - not the flap - to avoid an accidental contact with the adhesive.",
     price: 17.85,
     category: "heirloom-storage",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/products/large2211.jpg?v=1654537447"],
+    images: ["/images/products/large2211-fb52790b.jpg"],
     variants: [
       { id: "7465518989510-1", title: "Small", price: 17.85, available: true },
       { id: "7465518989510-2", title: "Medium", price: 23.21, available: true },
@@ -1131,7 +1131,7 @@ export const products: Product[] = [
     description: "These archival Clear Sealable Bags provide protection from moisture, fingerprints and airborne pollutants without sacrificing the need for maximum visibility of the contents. These 1.5mill enclosures are designed to hold matted artwork using both 4-ply mat and backing board. The bags are open on the long dimension and provide easy access to your artwork. The resealable strip is located on the body of the bag - not the flap - to avoid an accidental contact with the adhesive.",
     price: 23.55,
     category: "heirloom-storage",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/products/large1917.jpg?v=1654537455"],
+    images: ["/images/products/large1917-87d7c465.jpg"],
     variants: [
       { id: "7465519055046-1", title: "Small", price: 23.55, available: true },
       { id: "7465519055046-2", title: "Medium", price: 30.62, available: true },
@@ -1146,7 +1146,7 @@ export const products: Product[] = [
     description: "These archival Clear Sealable Bags provide protection from moisture, fingerprints and airborne pollutants without sacrificing the need for maximum visibility of the contents. These 1.5mill enclosures are designed to hold matted artwork using both 4-ply mat and backing board. The bags are open on the long dimension and provide easy access to your artwork. The resealable strip is located on the body of the bag - not the flap - to avoid an accidental contact with the adhesive.",
     price: 33.95,
     category: "heirloom-storage",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/products/large1918.jpg?v=1654537463"],
+    images: ["/images/products/large1918-03f12300.jpg"],
     variants: [
       { id: "7465519153350-1", title: "Small", price: 33.95, available: true },
       { id: "7465519153350-2", title: "Medium", price: 44.14, available: true },
@@ -1161,7 +1161,7 @@ export const products: Product[] = [
     description: "These archival Clear Sealable Bags provide protection from moisture, fingerprints and airborne pollutants without sacrificing the need for maximum visibility of the contents. These 1.5mill enclosures are designed to hold matted artwork using both 4-ply mat and backing board. The bags are open on the long dimension and provide easy access to your artwork. The resealable strip is located on the body of the bag - not the flap - to avoid an accidental contact with the adhesive.",
     price: 40.95,
     category: "heirloom-storage",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/products/large2214.jpg?v=1654537467"],
+    images: ["/images/products/large2214-bbb3a846.jpg"],
     variants: [
       { id: "7465519186118-1", title: "Small", price: 40.95, available: true },
       { id: "7465519186118-2", title: "Medium", price: 53.24, available: true },
@@ -1176,7 +1176,7 @@ export const products: Product[] = [
     description: "These archival Clear Sealable Bags provide protection from moisture, fingerprints and airborne pollutants without sacrificing the need for maximum visibility of the contents. These 1.5mill enclosures are designed to hold matted artwork using both 4-ply mat and backing board. The bags are open on the long dimension and provide easy access to your artwork. The resealable strip is located on the body of the bag - not the flap - to avoid an accidental contact with the adhesive.",
     price: 16.95,
     category: "heirloom-storage",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/products/large2215.jpg?v=1654537443"],
+    images: ["/images/products/large2215-417cf9aa.jpg"],
     variants: [
       { id: "7465518956742-1", title: "Small", price: 16.95, available: true },
       { id: "7465518956742-2", title: "Medium", price: 22.04, available: true },
@@ -1191,7 +1191,7 @@ export const products: Product[] = [
     description: "These archival Clear Sealable Bags provide protection from moisture, fingerprints and airborne pollutants without sacrificing the need for maximum visibility of the contents. These 1.5mill enclosures are designed to hold matted artwork using both 4-ply mat and backing board. The bags are open on the long dimension and provide easy access to your artwork. The resealable strip is located on the body of the bag - not the flap - to avoid an accidental contact with the adhesive.",
     price: 19.75,
     category: "heirloom-storage",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/products/large2216.jpg?v=1654537451"],
+    images: ["/images/products/large2216-cf36dfbc.jpg"],
     variants: [
       { id: "7465519022278-1", title: "Small", price: 19.75, available: true },
       { id: "7465519022278-2", title: "Medium", price: 25.68, available: true },
@@ -1206,7 +1206,7 @@ export const products: Product[] = [
     description: "These transparent bags allow clear viewing and safe storage for frequently viewed prints, historical documents and other collectibles. Great for galleries and shops that store prints in bins. 2mil. weight with a 1\" lip edge. Opens short side. Holds 32\" x 40\" with 50 bags/pkg",
     price: 87.95,
     category: "heirloom-storage",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/large123.jpg?v=1725982132"],
+    images: ["/images/products/large123-a2d8f8aa.jpg"],
     variants: [
       { id: "7465502048454-1", title: "Small", price: 87.95, available: true },
       { id: "7465502048454-2", title: "Medium", price: 114.34, available: true },
@@ -1221,7 +1221,7 @@ export const products: Product[] = [
     description: "Beautifully crafted weights give framers an extra hand to apply pressure to hinges, repairs or other applications. Flexible and loosely packed with micro-grain galvanized steel pellets, weight bags provide a great way to apply weight to both flat and peculiar shaped items. Price each.",
     price: 13.7,
     category: "heirloom-storage",
-    images: ["https://cdn.shopify.com/s/files/1/0535/4713/9270/files/WeightBags.jpg?v=1697631412"],
+    images: ["/images/products/weightbags-ce43fbfb.jpg"],
     variants: [
       { id: "42848377503942", title: "1.75\" X 4\" X 1\" / 969-1101 / .5 LB", price: 13.7, available: true },
       { id: "42848377536710", title: "1.75\" X 6\" X 1\" / 969-1201 / 1 LB", price: 16.7, available: true },
@@ -1236,7 +1236,7 @@ export const products: Product[] = [
     description: "Reclosable plastic storage bags fit many packaging needs to quickly and easily store your collectibles. Protect valuables from fingerprints and dust during handling and storage. Use for photographs, prints, and other ephemera such as magazines, comic books, postcards and emergency freezer storage. SOLD IN PACKS OF 100! Specifications: Soft 2 mil polyethylene made of low-density polyethylene (LDPE). 100% recyclable. Passes P.A.T. Chemically stable. Transparent. Waterproof. Contains no surface coatings or additives. Premium Zipper snaps open quickly and easily. Reinforced side seals to ensure bag doesn't split when opened or filled. Superior clarity.",
     price: 51.56,
     category: "heirloom-storage",
-    images: ["https://cdn.shopify.com/s/files/1/0673/4669/4401/files/Minigrip_Zip-Pak1.jpg?v=1743514186"],
+    images: ["/images/products/minigrip-zip-pak1-fd59cfd9.jpg"],
     variants: [
       { id: "44414886674689", title: "4\"x6\"", price: 51.56, available: true },
       { id: "44414886707457", title: "5\"x7\"", price: 71.74, available: true },
