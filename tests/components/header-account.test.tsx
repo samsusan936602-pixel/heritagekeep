@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import Header from "@/components/layout/Header";
 import { useCustomerStore } from "@/lib/customer-store";
@@ -13,6 +13,7 @@ describe("header account entry", () => {
       hasHydrated: false,
     });
     useCustomerStore.persist.clearStorage();
+    sessionStorage.clear();
   });
 
   it("renders a signed-out link without regressing search and cart controls", async () => {
@@ -66,6 +67,26 @@ describe("header account entry", () => {
       customer: null,
       hasHydrated: false,
     });
+    expect(screen.getByRole("alert")).toHaveTextContent(/could not restore your account/i);
+    expect(screen.getByRole("button", { name: /retry account loading/i })).toBeInTheDocument();
+  });
+
+  it("opens an accessible product category search that submits a supported shop query", async () => {
+    const user = userEvent.setup();
+    render(<Header />);
+
+    const trigger = screen.getByRole("button", { name: /search/i });
+    await user.click(trigger);
+
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    const search = screen.getByRole("search", { name: /product search/i });
+    expect(search).toHaveAttribute("action", "/shop");
+    expect(search).toHaveAttribute("method", "get");
+    const category = screen.getByRole("combobox", { name: /product category/i });
+    expect(category).toHaveAttribute("name", "category");
+    await user.selectOptions(category, "photo-storage");
+    expect(category).toHaveValue("photo-storage");
+    expect(screen.getByRole("button", { name: /search products/i })).toBeInTheDocument();
   });
 
   it("opens a keyboard-usable account menu and returns focus when Escape closes it", async () => {
@@ -165,5 +186,33 @@ describe("header account entry", () => {
     await waitFor(() => expect(useCustomerStore.getState().customer).toBeNull());
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
     expect(await screen.findByRole("link", { name: /sign in/i })).toHaveFocus();
+  });
+
+  it("reports a failed persistent sign-out and retries without reviving the user", async () => {
+    const user = userEvent.setup();
+    useCustomerStore.getState().register("Avery Keeper", "avery@example.com");
+    useCustomerStore.setState({ hasHydrated: true });
+    const originalRemoveItem = Storage.prototype.removeItem;
+    const removeSpy = vi
+      .spyOn(Storage.prototype, "removeItem")
+      .mockImplementation(function (this: Storage, key: string) {
+        if (this === localStorage && key === "heritagekeep-customer") {
+          throw new Error("storage unavailable");
+        }
+        return originalRemoveItem.call(this, key);
+      });
+    render(<Header />);
+
+    await user.click(screen.getByRole("button", { name: /account for avery keeper/i }));
+    await user.click(screen.getByRole("menuitem", { name: /sign out/i }));
+
+    expect(await screen.findByRole("link", { name: /sign in/i })).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent(/could not finish signing you out/i);
+    expect(sessionStorage.getItem("heritagekeep-customer-signed-out")).toBe("1");
+
+    removeSpy.mockRestore();
+    await user.click(screen.getByRole("button", { name: /retry sign out/i }));
+    await waitFor(() => expect(localStorage.getItem("heritagekeep-customer")).toBeNull());
+    expect(screen.queryByText(/could not finish signing you out/i)).not.toBeInTheDocument();
   });
 });

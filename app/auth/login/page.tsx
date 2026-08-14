@@ -23,6 +23,7 @@ export default function LoginPage() {
   const signOut = useCustomerStore((state) => state.signOut);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [remember, setRemember] = useState(false);
   const [errors, setErrors] = useState<LoginErrors>({});
   const [pending, setPending] = useState(false);
   const mountedRef = useRef(true);
@@ -66,7 +67,7 @@ export default function LoginPage() {
     try {
       const committed = await runCustomerSubmission({
         signal: controller.signal,
-        commit: () => signIn(normalizedEmail),
+        commit: () => signIn(normalizedEmail, remember),
         rollback: signOut,
       });
       if (committed && mountedRef.current && !controller.signal.aborted) {
@@ -138,8 +139,25 @@ export default function LoginPage() {
           error={errors.password}
         />
 
-        <div className="-mt-2 text-right">
-          <Link href="/contact" className="text-sm font-semibold text-gold underline-offset-4 hover:underline">
+        <div className="-mt-2 flex items-start justify-between gap-4">
+          <div>
+            <label htmlFor="login-remember" className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-espresso">
+              <input
+                id="login-remember"
+                name="remember"
+                type="checkbox"
+                checked={remember}
+                onChange={(event) => setRemember(event.target.checked)}
+                className="h-4 w-4 rounded border-parchment text-walnut focus:ring-gold"
+                aria-describedby="login-remember-description"
+              />
+              Remember me
+            </label>
+            <p id="login-remember-description" className="mt-1 text-xs text-warm-gray">
+              Leave unchecked to stay signed in only in this tab.
+            </p>
+          </div>
+          <Link href="/contact" className="shrink-0 text-sm font-semibold text-gold underline-offset-4 hover:underline">
             Forgot password?
           </Link>
         </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { ChevronDown, LogOut, Menu, Search, ShoppingBag, User, X } from "lucide-react";
 import { useCartStore } from "@/lib/store";
@@ -14,9 +14,12 @@ export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
-  const [accountHydrationFailed, setAccountHydrationFailed] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [accountError, setAccountError] = useState<"hydrate" | "signOut" | null>(null);
   const accountTriggerRef = useRef<HTMLButtonElement>(null);
   const signInLinkRef = useRef<HTMLAnchorElement>(null);
+  const searchTriggerRef = useRef<HTMLButtonElement>(null);
+  const searchSelectRef = useRef<HTMLSelectElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const restoreSignInFocusRef = useRef(false);
   const totalItems = useCartStore((s) => s.getTotalItems());
@@ -28,12 +31,36 @@ export default function Header() {
     ? customer.name.split(/\s+/).find(Boolean) ?? customer.email.split("@", 1)[0]
     : "";
 
+  const hydrateAccount = useCallback(async () => {
+    setAccountError(null);
+    try {
+      await hydrateCustomerStore();
+    } catch {
+      setAccountError("hydrate");
+    }
+  }, []);
+
+  const handleSignOut = () => {
+    restoreSignInFocusRef.current = true;
+    setAccountOpen(false);
+    try {
+      signOut();
+      setAccountError(null);
+    } catch {
+      setAccountError("signOut");
+    }
+  };
+
   useEffect(() => {
     setMounted(true);
     if (!useCustomerStore.getState().hasHydrated) {
-      void hydrateCustomerStore().catch(() => setAccountHydrationFailed(true));
+      void hydrateAccount();
     }
-  }, []);
+  }, [hydrateAccount]);
+
+  useEffect(() => {
+    if (searchOpen) searchSelectRef.current?.focus();
+  }, [searchOpen]);
 
   useEffect(() => {
     if (hasHydrated && !customer && restoreSignInFocusRef.current) {
@@ -138,12 +165,20 @@ export default function Header() {
           {/* Right icons */}
           <div className="flex items-center gap-1 sm:gap-2">
             <button
+              ref={searchTriggerRef}
+              type="button"
               className="hidden min-[360px]:flex p-2 text-walnut hover:text-gold transition-colors"
               aria-label="Search"
+              aria-expanded={searchOpen}
+              aria-controls="header-product-search"
+              onClick={() => {
+                setAccountOpen(false);
+                setSearchOpen((current) => !current);
+              }}
             >
               <Search size={22} />
             </button>
-            {!hasHydrated && !accountHydrationFailed ? (
+            {!hasHydrated && accountError !== "hydrate" ? (
               <span className="flex min-h-10 min-w-10 items-center justify-center text-walnut" aria-hidden="true">
                 <User size={22} />
               </span>
@@ -191,11 +226,7 @@ export default function Header() {
                     <button
                       type="button"
                       role="menuitem"
-                      onClick={() => {
-                        restoreSignInFocusRef.current = true;
-                        setAccountOpen(false);
-                        signOut();
-                      }}
+                      onClick={handleSignOut}
                       className="mt-1 flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-medium text-espresso transition-colors hover:bg-parchment/70 hover:text-walnut"
                     >
                       <LogOut aria-hidden="true" size={17} />
@@ -233,6 +264,69 @@ export default function Header() {
             </button>
           </div>
         </div>
+
+        {searchOpen && (
+          <form
+            id="header-product-search"
+            role="search"
+            aria-label="Product search"
+            action="/shop"
+            method="get"
+            className="flex items-end gap-3 border-t border-parchment py-4"
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                event.preventDefault();
+                setSearchOpen(false);
+                searchTriggerRef.current?.focus();
+              }
+            }}
+          >
+            <label htmlFor="header-search-category" className="flex-1 text-sm font-semibold text-espresso">
+              Product category
+              <select
+                ref={searchSelectRef}
+                id="header-search-category"
+                name="category"
+                defaultValue="all"
+                className="input-field mt-1 min-h-11 w-full text-sm"
+              >
+                <option value="all">All products</option>
+                {siteConfig.categories.map((category) => (
+                  <option key={category.slug} value={category.slug}>
+                    {category.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button type="submit" className="btn-primary min-h-11 shrink-0">
+              Search products
+            </button>
+          </form>
+        )}
+
+        {accountError && (
+          <div role="alert" className="flex items-center justify-between gap-3 border-t border-brick/30 py-3 text-sm text-brick">
+            <span>
+              {accountError === "hydrate"
+                ? "We could not restore your account. You are safely signed out."
+                : "We could not finish signing you out. Your account remains hidden in this tab."}
+            </span>
+            <button
+              type="button"
+              className="shrink-0 font-semibold underline underline-offset-4"
+              onClick={() => {
+                if (accountError === "hydrate") {
+                  void hydrateAccount();
+                } else {
+                  handleSignOut();
+                }
+              }}
+              aria-label={accountError === "hydrate" ? "Retry account loading" : "Retry sign out"}
+            >
+              Retry
+            </button>
+          </div>
+        )}
 
         {/* Mobile nav */}
         {mobileOpen && (

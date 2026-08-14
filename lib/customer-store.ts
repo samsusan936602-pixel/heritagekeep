@@ -8,10 +8,14 @@ import type { CustomerSession } from "./commerce/types";
 export type CustomerState = {
   customer: CustomerSession | null;
   hasHydrated: boolean;
-  signIn(email: string): void;
+  signIn(email: string, remember?: boolean): void;
   register(name: string, email: string): void;
   signOut(): void;
 };
+
+const CUSTOMER_STORAGE_KEY = "heritagekeep-customer";
+const SESSION_CUSTOMER_KEY = "heritagekeep-customer-session";
+const SIGNED_OUT_KEY = "heritagekeep-customer-signed-out";
 
 function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
@@ -54,26 +58,65 @@ function setHasHydrated(hasHydrated: boolean): void {
   }
 }
 
+function setCustomerWithoutPersistence(customer: CustomerSession | null): void {
+  suppressStorageWrite = true;
+  try {
+    useCustomerStore.setState({ customer });
+  } finally {
+    suppressStorageWrite = false;
+  }
+}
+
+function clearSessionCustomer(): void {
+  sessionStorage.removeItem(SESSION_CUSTOMER_KEY);
+  sessionStorage.removeItem(SIGNED_OUT_KEY);
+}
+
+function signOutCustomer(): void {
+  setCustomerWithoutPersistence(null);
+
+  try {
+    sessionStorage.setItem(SIGNED_OUT_KEY, "1");
+    sessionStorage.removeItem(SESSION_CUSTOMER_KEY);
+    localStorage.removeItem(
+      useCustomerStore.persist.getOptions().name ?? CUSTOMER_STORAGE_KEY,
+    );
+    sessionStorage.removeItem(SIGNED_OUT_KEY);
+  } catch {
+    throw new Error("Unable to finish signing out.");
+  }
+}
+
 export const useCustomerStore = create<CustomerState>()(
   persist(
     (set) => ({
       customer: null,
       hasHydrated: false,
-      signIn: (email) => {
+      signIn: (email, remember = false) => {
         const normalizedEmail = normalizeEmail(email);
-        set({
-          customer: {
-            name: normalizedEmail.split("@", 1)[0],
-            email: normalizedEmail,
-          },
-        });
+        const customer = {
+          name: normalizedEmail.split("@", 1)[0],
+          email: normalizedEmail,
+        };
+
+        if (remember) {
+          clearSessionCustomer();
+          set({ customer });
+          return;
+        }
+
+        sessionStorage.setItem(SESSION_CUSTOMER_KEY, JSON.stringify(customer));
+        sessionStorage.removeItem(SIGNED_OUT_KEY);
+        setCustomerWithoutPersistence(customer);
       },
-      register: (name, email) =>
-        set({ customer: sanitizeCustomer({ name, email }) }),
-      signOut: () => set({ customer: null }),
+      register: (name, email) => {
+        clearSessionCustomer();
+        set({ customer: sanitizeCustomer({ name, email }) });
+      },
+      signOut: signOutCustomer,
     }),
     {
-      name: "heritagekeep-customer",
+      name: CUSTOMER_STORAGE_KEY,
       storage: hydrationSafeStorage,
       skipHydration: true,
       partialize: (state) => ({ customer: sanitizeCustomer(state.customer) }),
@@ -102,6 +145,22 @@ export async function hydrateCustomerStore(): Promise<void> {
 
   setHasHydrated(false);
   lastHydrationError = null;
+
+  try {
+    const signedOut = sessionStorage.getItem(SIGNED_OUT_KEY) === "1";
+    const storedSession = sessionStorage.getItem(SESSION_CUSTOMER_KEY);
+    if (signedOut || storedSession) {
+      const sessionCustomer = signedOut
+        ? null
+        : sanitizeCustomer(JSON.parse(storedSession ?? "null") as CustomerSession | null);
+      setCustomerWithoutPersistence(sessionCustomer);
+      setHasHydrated(true);
+      return;
+    }
+  } catch {
+    throw new Error("Unable to restore saved customer data.");
+  }
+
   await useCustomerStore.persist.rehydrate();
 
   if (lastHydrationError) throw new Error(lastHydrationError);

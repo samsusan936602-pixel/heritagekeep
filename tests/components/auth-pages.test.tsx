@@ -39,6 +39,7 @@ describe("account pages", () => {
       ...originalActions,
     });
     useCustomerStore.persist.clearStorage();
+    sessionStorage.clear();
   });
 
   afterEach(() => {
@@ -82,6 +83,13 @@ describe("account pages", () => {
     );
   });
 
+  it("offers an unchecked Remember me control with clear refresh scope", () => {
+    render(<LoginPage />);
+
+    expect(screen.getByRole("checkbox", { name: /remember me/i })).not.toBeChecked();
+    expect(screen.getByText(/this tab/i)).toBeInTheDocument();
+  });
+
   it("signs in with a normalized email, stores no password, and honors a safe return path", async () => {
     const user = userEvent.setup();
     window.history.replaceState({}, "", "/auth/login?returnTo=%2Fcheckout");
@@ -96,7 +104,32 @@ describe("account pages", () => {
       name: "keeper",
       email: "keeper@example.com",
     });
-    expect(localStorage.getItem("heritagekeep-customer")).not.toContain("archival-care");
+    expect(localStorage.getItem("heritagekeep-customer")).toBeNull();
+    expect(sessionStorage.getItem("heritagekeep-customer-session")).toContain(
+      "keeper@example.com",
+    );
+    expect(
+      `${localStorage.getItem("heritagekeep-customer") ?? ""}${sessionStorage.getItem("heritagekeep-customer-session") ?? ""}`,
+    ).not.toContain("archival-care");
+  });
+
+  it("persists the customer only when Remember me is selected", async () => {
+    const user = userEvent.setup();
+    render(<LoginPage />);
+
+    await user.type(screen.getByLabelText(/email address/i), "keeper@example.com");
+    await user.type(screen.getByLabelText(/^password$/i), "archival-care");
+    await user.click(screen.getByRole("checkbox", { name: /remember me/i }));
+    await user.click(screen.getByRole("button", { name: /^sign in$/i }));
+
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/"));
+    expect(localStorage.getItem("heritagekeep-customer")).toContain(
+      "keeper@example.com",
+    );
+    expect(localStorage.getItem("heritagekeep-customer")).not.toContain(
+      "archival-care",
+    );
+    expect(sessionStorage.getItem("heritagekeep-customer-session")).toBeNull();
   });
 
   it.each([

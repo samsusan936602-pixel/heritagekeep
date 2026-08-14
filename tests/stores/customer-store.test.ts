@@ -9,6 +9,7 @@ describe("customer store", () => {
       hasHydrated: false,
     });
     useCustomerStore.persist.clearStorage();
+    sessionStorage.clear();
   });
 
   it("starts signed out", () => {
@@ -39,7 +40,39 @@ describe("customer store", () => {
       name: "avery",
       email: "avery@example.com",
     });
-    expect(localStorage.getItem("heritagekeep-customer")).not.toContain("password");
+    expect(
+      `${localStorage.getItem("heritagekeep-customer") ?? ""}${sessionStorage.getItem("heritagekeep-customer-session") ?? ""}`,
+    ).not.toContain("password");
+  });
+
+  it("keeps a non-remembered sign-in in the current tab across refresh", async () => {
+    useCustomerStore.getState().signIn("  TAB.Keeper@Example.COM  ", false);
+
+    expect(localStorage.getItem("heritagekeep-customer")).toBeNull();
+    expect(sessionStorage.getItem("heritagekeep-customer-session")).toContain(
+      "tab.keeper@example.com",
+    );
+    expect(sessionStorage.getItem("heritagekeep-customer-session")).not.toContain(
+      "password",
+    );
+
+    vi.resetModules();
+    const freshModule = await import("@/lib/customer-store");
+    await freshModule.hydrateCustomerStore();
+
+    expect(freshModule.useCustomerStore.getState()).toMatchObject({
+      customer: { name: "tab.keeper", email: "tab.keeper@example.com" },
+      hasHydrated: true,
+    });
+  });
+
+  it("persists a remembered sign-in across browser sessions", () => {
+    useCustomerStore.getState().signIn("remembered@example.com", true);
+
+    expect(localStorage.getItem("heritagekeep-customer")).toContain(
+      "remembered@example.com",
+    );
+    expect(sessionStorage.getItem("heritagekeep-customer-session")).toBeNull();
   });
 
   it("trims customer fields and lower-cases email addresses", () => {
@@ -168,8 +201,37 @@ describe("customer store", () => {
     useCustomerStore.getState().signOut();
 
     expect(useCustomerStore.getState().customer).toBeNull();
-    expect(JSON.parse(localStorage.getItem("heritagekeep-customer") ?? "null").state).toEqual({
-      customer: null,
-    });
+    expect(localStorage.getItem("heritagekeep-customer")).toBeNull();
+  });
+
+  it("keeps a failed persistent sign-out signed out on refresh and supports retry", async () => {
+    useCustomerStore.getState().register("Avery Keeper", "avery@example.com");
+    const persistedBefore = localStorage.getItem("heritagekeep-customer");
+    const originalRemoveItem = Storage.prototype.removeItem;
+    const removeSpy = vi
+      .spyOn(Storage.prototype, "removeItem")
+      .mockImplementation(function (this: Storage, key: string) {
+        if (this === localStorage && key === "heritagekeep-customer") {
+          throw new Error("storage unavailable");
+        }
+        return originalRemoveItem.call(this, key);
+      });
+
+    expect(() => useCustomerStore.getState().signOut()).toThrow(
+      "Unable to finish signing out.",
+    );
+    expect(useCustomerStore.getState().customer).toBeNull();
+    expect(localStorage.getItem("heritagekeep-customer")).toBe(persistedBefore);
+    expect(sessionStorage.getItem("heritagekeep-customer-signed-out")).toBe("1");
+
+    vi.resetModules();
+    const freshModule = await import("@/lib/customer-store");
+    await freshModule.hydrateCustomerStore();
+    expect(freshModule.useCustomerStore.getState().customer).toBeNull();
+
+    removeSpy.mockRestore();
+    expect(() => freshModule.useCustomerStore.getState().signOut()).not.toThrow();
+    expect(localStorage.getItem("heritagekeep-customer")).toBeNull();
+    expect(sessionStorage.getItem("heritagekeep-customer-signed-out")).toBeNull();
   });
 });
