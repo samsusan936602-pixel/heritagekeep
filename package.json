@@ -6,25 +6,34 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "verify:images": "node scripts/verify-product-images.mjs"
   },
   "dependencies": {
+    "clsx": "latest",
+    "framer-motion": "latest",
+    "lucide-react": "latest",
     "next": "latest",
     "react": "latest",
     "react-dom": "latest",
-    "framer-motion": "latest",
-    "zustand": "latest",
-    "lucide-react": "latest",
-    "clsx": "latest",
-    "tailwind-merge": "latest"
+    "react-icons": "^5.7.0",
+    "tailwind-merge": "latest",
+    "zustand": "latest"
   },
   "devDependencies": {
-    "typescript": "latest",
-    "@types/react": "latest",
+    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/react": "^16.3.2",
+    "@testing-library/user-event": "^14.6.4",
     "@types/node": "latest",
+    "@types/react": "latest",
     "@types/react-dom": "latest",
-    "tailwindcss": "3",
+    "autoprefixer": "latest",
+    "jsdom": "^30.0.1",
     "postcss": "latest",
-    "autoprefixer": "latest"
+    "tailwindcss": "3",
+    "typescript": "latest",
+    "vitest": "^4.1.10"
   }
 }
