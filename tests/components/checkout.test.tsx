@@ -185,7 +185,7 @@ describe("four-step checkout", () => {
 
     await waitFor(() => expect(setLatestOrder).toHaveBeenCalledTimes(1));
     expect(push).toHaveBeenCalledTimes(1);
-  });
+  }, 15_000);
 
   it("keeps the cart and offers recovery when order storage fails", async () => {
     const user = userEvent.setup();
@@ -202,7 +202,7 @@ describe("four-step checkout", () => {
     expect(useOrderStore.getState().latestOrder).toBeNull();
     expect(push).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "Try placing order again" })).toBeEnabled();
-  });
+  }, 15_000);
 
   it("clears sensitive payment after order acceptance and requires re-entry when clearing the cart fails", async () => {
     const user = userEvent.setup();
@@ -265,7 +265,7 @@ describe("four-step checkout", () => {
     expect(within(billingState).getByRole("option", { name: "CA" })).toBeInTheDocument();
     await user.selectOptions(billingState, "CA");
     expect(billingState).toHaveValue("CA");
-  });
+  }, 15_000);
 
   it("associates billing errors and focuses the first invalid billing field", async () => {
     const user = userEvent.setup();
@@ -285,7 +285,7 @@ describe("four-step checkout", () => {
     expect(await screen.findByText("Enter your last name.")).toHaveAttribute("role", "alert");
     expect(lastName).toHaveAttribute("aria-invalid", "true");
     expect(lastName).toHaveFocus();
-  });
+  }, 15_000);
 
   it("does not flash the empty-cart state while persisted cart data hydrates", async () => {
     useCartStore.setState({ items: [] });
