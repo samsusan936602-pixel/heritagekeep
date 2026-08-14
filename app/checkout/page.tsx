@@ -2,18 +2,20 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import CheckoutProgress from "@/components/checkout/CheckoutProgress";
 import ContactStep, { type ContactErrors } from "@/components/checkout/ContactStep";
 import OrderSummary from "@/components/checkout/OrderSummary";
 import PaymentStep, { type PaymentErrors, type PaymentValues } from "@/components/checkout/PaymentStep";
 import ReviewStep from "@/components/checkout/ReviewStep";
-import ShippingStep, { type ShippingErrors, US_STATES } from "@/components/checkout/ShippingStep";
+import ShippingStep, { type ShippingErrors } from "@/components/checkout/ShippingStep";
+import { US_STATES } from "@/components/checkout/us-states";
 import { siteConfig } from "@/config/site";
 import { createCompletedOrder } from "@/lib/commerce/order";
 import { detectCardBrand, maskCard, normalizeCardNumber, passesLuhn, validateExpiry, validateSecurityCode } from "@/lib/commerce/payment";
 import type { CheckoutContact, ShippingAddress } from "@/lib/commerce/types";
+import { hydrateCustomerStore } from "@/lib/customer-store";
 import { hydrateOrderStore, useOrderStore } from "@/lib/order-store";
 import { useCartStore } from "@/lib/store";
 
@@ -79,9 +81,8 @@ export default function CheckoutPage() {
   const router = useRouter();
   const items = useCartStore((state) => state.items);
   const clearCart = useCartStore((state) => state.clearCart);
-  const orderHasHydrated = useOrderStore((state) => state.hasHydrated);
   const setLatestOrder = useOrderStore((state) => state.setLatestOrder);
-  const [cartHasHydrated, setCartHasHydrated] = useState(false);
+  const [hydrationStatus, setHydrationStatus] = useState<"loading" | "ready" | "error">("loading");
   const [currentStep, setCurrentStep] = useState(0);
   const [contact, setContact] = useState<CheckoutContact>({ email: "", phone: "" });
   const [shipping, setShipping] = useState<ShippingAddress>({ ...emptyAddress });
@@ -93,26 +94,53 @@ export default function CheckoutPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const submissionLocked = useRef(false);
 
-  useEffect(() => {
-    let active = true;
-    void Promise.all([hydrateOrderStore(), useCartStore.persist.rehydrate()])
-      .catch(() => undefined)
-      .finally(() => {
-        if (active) setCartHasHydrated(true);
-      });
-    return () => { active = false; };
+  const hydrateCheckout = useCallback(async () => {
+    setHydrationStatus("loading");
+    try {
+      await Promise.all([
+        hydrateCustomerStore(),
+        hydrateOrderStore(),
+        useCartStore.persist.rehydrate(),
+      ]);
+      setHydrationStatus("ready");
+    } catch {
+      setHydrationStatus("error");
+    }
   }, []);
 
+  useEffect(() => {
+    void hydrateCheckout();
+  }, [hydrateCheckout]);
+
   const totals = useMemo(() => {
-    const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-    const shippingCost = subtotal >= siteConfig.freeShippingThreshold ? 0 : 8.95;
-    const tax = subtotal * 0.08;
-    return { subtotal, shipping: shippingCost, tax, total: subtotal + shippingCost + tax };
+    const subtotalCents = items.reduce(
+      (sum, item) => sum + Math.round(item.price * 100) * item.quantity,
+      0,
+    );
+    const shippingCents = subtotalCents >= Math.round(siteConfig.freeShippingThreshold * 100) ? 0 : 895;
+    const taxCents = Math.round(subtotalCents * 0.08);
+    return {
+      subtotal: subtotalCents / 100,
+      shipping: shippingCents / 100,
+      tax: taxCents / 100,
+      total: (subtotalCents + shippingCents + taxCents) / 100,
+    };
   }, [items]);
 
-  const ready = cartHasHydrated && orderHasHydrated;
-  if (!ready) {
+  if (hydrationStatus === "loading") {
     return <div role="status" aria-live="polite" className="flex min-h-[60vh] items-center justify-center text-warm-gray">Preparing checkout…</div>;
+  }
+
+  if (hydrationStatus === "error") {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center px-4">
+        <div className="max-w-md text-center">
+          <p role="alert" className="font-semibold text-walnut">We could not load your checkout.</p>
+          <p className="mt-2 text-sm text-warm-gray">Your saved cart has not been changed. Try loading it again.</p>
+          <button type="button" onClick={() => void hydrateCheckout()} className="btn-primary mt-5">Retry loading checkout</button>
+        </div>
+      </div>
+    );
   }
 
   if (items.length === 0) {
@@ -171,6 +199,7 @@ export default function CheckoutPage() {
     setIsSubmitting(true);
     const previousOrder = useOrderStore.getState().latestOrder;
     const previousItems = items.map((item) => ({ ...item }));
+    let orderAccepted = false;
     const digits = normalizeCardNumber(payment.cardNumber);
     const brand = detectCardBrand(digits);
     if (brand === "unknown") {
@@ -189,6 +218,13 @@ export default function CheckoutPage() {
         totals,
       });
       setLatestOrder(order);
+      orderAccepted = true;
+      setPayment((current) => ({
+        ...current,
+        cardNumber: "",
+        expiry: "",
+        securityCode: "",
+      }));
       clearCart();
       router.push("/checkout/confirmation");
     } catch {
@@ -204,6 +240,7 @@ export default function CheckoutPage() {
       }
       submissionLocked.current = false;
       setIsSubmitting(false);
+      if (orderAccepted) setCurrentStep(2);
       setSubmissionError("We could not save your order. Your cart is safe—please try again.");
     }
   };

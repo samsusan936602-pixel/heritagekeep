@@ -1,6 +1,7 @@
 import PaymentIcons from "@/components/payment/PaymentIcons";
 import type { ShippingAddress } from "@/lib/commerce/types";
 import type { ShippingErrors } from "@/components/checkout/ShippingStep";
+import { US_STATES } from "@/components/checkout/us-states";
 
 export type PaymentValues = {
   nameOnCard: string;
@@ -61,15 +62,30 @@ export default function PaymentStep({ values, errors, onChange }: PaymentStepPro
           {([ ["firstName", "First name", "billing given-name"], ["lastName", "Last name", "billing family-name"], ["address", "Street address", "billing address-line1"], ["city", "City", "billing address-level2"], ["state", "State", "billing address-level1"], ["zip", "ZIP code", "billing postal-code"] ] as const).map(([field, label, autocomplete]) => (
             <div key={field}>
               <label htmlFor={`billing-${field}`} className="mb-1 block text-sm font-medium text-espresso">{label}</label>
-              <input
-                id={`billing-${field}`}
-                value={values.billingAddress[field]}
-                autoComplete={autocomplete}
-                onChange={(event) => setBilling(field, event.target.value)}
-                aria-invalid={Boolean(errors.billing?.[field])}
-                aria-describedby={errors.billing?.[field] ? `billing-${field}-error` : undefined}
-                className="input-field"
-              />
+              {field === "state" ? (
+                <select
+                  id="billing-state"
+                  value={values.billingAddress.state}
+                  autoComplete="billing address-level1"
+                  onChange={(event) => setBilling("state", event.target.value)}
+                  aria-invalid={Boolean(errors.billing?.state)}
+                  aria-describedby={errors.billing?.state ? "billing-state-error" : undefined}
+                  className="input-field"
+                >
+                  <option value="">Select</option>
+                  {US_STATES.map((state) => <option key={state} value={state}>{state}</option>)}
+                </select>
+              ) : (
+                <input
+                  id={`billing-${field}`}
+                  value={values.billingAddress[field]}
+                  autoComplete={autocomplete}
+                  onChange={(event) => setBilling(field, event.target.value)}
+                  aria-invalid={Boolean(errors.billing?.[field])}
+                  aria-describedby={errors.billing?.[field] ? `billing-${field}-error` : undefined}
+                  className="input-field"
+                />
+              )}
               {errors.billing?.[field] ? <p id={`billing-${field}-error`} role="alert" className="mt-1 text-sm text-red-700">{errors.billing[field]}</p> : null}
             </div>
           ))}

@@ -1,4 +1,5 @@
 import type { ShippingAddress } from "@/lib/commerce/types";
+import { US_STATES } from "@/components/checkout/us-states";
 
 export type ShippingErrors = Partial<Record<keyof ShippingAddress, string>>;
 
@@ -7,10 +8,6 @@ type ShippingStepProps = {
   errors: ShippingErrors;
   onChange(values: ShippingAddress): void;
 };
-
-export const US_STATES = [
-  "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA", "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ", "NM", "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY", "DC",
-] as const;
 
 function ErrorText({ field, message }: { field: string; message?: string }) {
   return message ? <p id={`shipping-${field}-error`} role="alert" className="mt-1 text-sm text-red-700">{message}</p> : null;
