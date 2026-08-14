@@ -34,7 +34,11 @@ const completedOrder: CompletedOrder = {
 
 describe("order store", () => {
   beforeEach(() => {
-    useOrderStore.setState({ latestOrder: null, hasHydrated: false });
+    useOrderStore.setState({
+      latestOrder: null,
+      hasHydrated: false,
+      hydrationError: null,
+    });
     useOrderStore.persist.clearStorage();
   });
 
@@ -97,6 +101,7 @@ describe("order store", () => {
     expect(freshModule.useOrderStore.getState()).toMatchObject({
       latestOrder: null,
       hasHydrated: false,
+      hydrationError: null,
     });
 
     await freshModule.hydrateOrderStore();
@@ -104,7 +109,49 @@ describe("order store", () => {
     expect(freshModule.useOrderStore.getState()).toMatchObject({
       latestOrder: completedOrder,
       hasHydrated: true,
+      hydrationError: null,
     });
+  });
+
+  it("reports corrupted persisted data and can retry with sanitized hydration", async () => {
+    vi.resetModules();
+    const freshModule = await import("@/lib/order-store");
+    const storageKey = "test-corrupted-order";
+    freshModule.useOrderStore.persist.setOptions({ name: storageKey });
+    localStorage.setItem(storageKey, "{not-json");
+
+    await expect(freshModule.hydrateOrderStore()).rejects.toThrow(
+      "Unable to restore saved order data.",
+    );
+    expect(freshModule.useOrderStore.getState()).toMatchObject({
+      latestOrder: null,
+      hasHydrated: false,
+      hydrationError: "Unable to restore saved order data.",
+    });
+
+    const unsafePersistedOrder = structuredClone(completedOrder) as CompletedOrder & {
+      token: string;
+      payment: CompletedOrder["payment"] & { cardNumber: string };
+    };
+    unsafePersistedOrder.token = "private-token";
+    unsafePersistedOrder.payment.cardNumber = "4242424242424242";
+    localStorage.setItem(
+      storageKey,
+      JSON.stringify({ state: { latestOrder: unsafePersistedOrder }, version: 0 }),
+    );
+
+    await expect(freshModule.hydrateOrderStore()).resolves.toBeUndefined();
+    expect(freshModule.useOrderStore.getState()).toMatchObject({
+      latestOrder: completedOrder,
+      hasHydrated: true,
+      hydrationError: null,
+    });
+    expect(JSON.stringify(freshModule.useOrderStore.getState())).not.toContain(
+      "4242424242424242",
+    );
+    expect(JSON.stringify(freshModule.useOrderStore.getState())).not.toContain(
+      "private-token",
+    );
   });
 
   it("clears the latest completed order", () => {

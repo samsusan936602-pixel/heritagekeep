@@ -22,6 +22,7 @@ export default function Header() {
   const openCart = useCartStore((s) => s.openCart);
   const customer = useCustomerStore((state) => state.customer);
   const hasHydrated = useCustomerStore((state) => state.hasHydrated);
+  const hydrationError = useCustomerStore((state) => state.hydrationError);
   const signOut = useCustomerStore((state) => state.signOut);
   const firstName = customer
     ? customer.name.split(/\s+/).find(Boolean) ?? customer.email.split("@", 1)[0]
@@ -30,7 +31,7 @@ export default function Header() {
   useEffect(() => {
     setMounted(true);
     if (!useCustomerStore.getState().hasHydrated) {
-      void hydrateCustomerStore();
+      void hydrateCustomerStore().catch(() => undefined);
     }
   }, []);
 
@@ -142,7 +143,7 @@ export default function Header() {
             >
               <Search size={22} />
             </button>
-            {!hasHydrated ? (
+            {!hasHydrated && !hydrationError ? (
               <span className="flex min-h-10 min-w-10 items-center justify-center text-walnut" aria-hidden="true">
                 <User size={22} />
               </span>

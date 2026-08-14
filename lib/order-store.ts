@@ -8,6 +8,7 @@ import type { CompletedOrder } from "./commerce/types";
 export type OrderState = {
   latestOrder: CompletedOrder | null;
   hasHydrated: boolean;
+  hydrationError: string | null;
   setLatestOrder(order: CompletedOrder): void;
   clearLatestOrder(): void;
 };
@@ -62,6 +63,7 @@ export const useOrderStore = create<OrderState>()(
     (set) => ({
       latestOrder: null,
       hasHydrated: false,
+      hydrationError: null,
       setLatestOrder: (latestOrder) =>
         set({ latestOrder: sanitizeCompletedOrder(latestOrder) }),
       clearLatestOrder: () => set({ latestOrder: null }),
@@ -79,8 +81,19 @@ export const useOrderStore = create<OrderState>()(
           latestOrder: sanitizeCompletedOrder(persisted.latestOrder ?? null),
         };
       },
-      onRehydrateStorage: () => () => {
-        useOrderStore.setState({ hasHydrated: true });
+      onRehydrateStorage: () => (_state, error) => {
+        if (error) {
+          useOrderStore.setState({
+            hasHydrated: false,
+            hydrationError: "Unable to restore saved order data.",
+          });
+          return;
+        }
+
+        useOrderStore.setState({
+          hasHydrated: true,
+          hydrationError: null,
+        });
       },
     },
   ),
@@ -88,5 +101,12 @@ export const useOrderStore = create<OrderState>()(
 
 export async function hydrateOrderStore(): Promise<void> {
   if (typeof window === "undefined") return;
+
+  const state = useOrderStore.getState();
+  state.hasHydrated = false;
+  state.hydrationError = null;
   await useOrderStore.persist.rehydrate();
+
+  const hydrationError = useOrderStore.getState().hydrationError;
+  if (hydrationError) throw new Error(hydrationError);
 }

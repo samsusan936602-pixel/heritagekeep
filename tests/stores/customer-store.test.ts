@@ -4,7 +4,11 @@ import { useCustomerStore } from "@/lib/customer-store";
 
 describe("customer store", () => {
   beforeEach(() => {
-    useCustomerStore.setState({ customer: null, hasHydrated: false });
+    useCustomerStore.setState({
+      customer: null,
+      hasHydrated: false,
+      hydrationError: null,
+    });
     useCustomerStore.persist.clearStorage();
   });
 
@@ -71,6 +75,7 @@ describe("customer store", () => {
     expect(freshModule.useCustomerStore.getState()).toMatchObject({
       customer: null,
       hasHydrated: false,
+      hydrationError: null,
     });
 
     await freshModule.hydrateCustomerStore();
@@ -78,7 +83,49 @@ describe("customer store", () => {
     expect(freshModule.useCustomerStore.getState()).toMatchObject({
       customer: { name: "Stored Keeper", email: "stored@example.com" },
       hasHydrated: true,
+      hydrationError: null,
     });
+  });
+
+  it("reports corrupted persisted data and can retry hydration", async () => {
+    vi.resetModules();
+    const freshModule = await import("@/lib/customer-store");
+    const storageKey = "test-corrupted-customer";
+    freshModule.useCustomerStore.persist.setOptions({ name: storageKey });
+    localStorage.setItem(storageKey, "{not-json");
+
+    await expect(freshModule.hydrateCustomerStore()).rejects.toThrow(
+      "Unable to restore saved customer data.",
+    );
+    expect(freshModule.useCustomerStore.getState()).toMatchObject({
+      customer: null,
+      hasHydrated: false,
+      hydrationError: "Unable to restore saved customer data.",
+    });
+
+    localStorage.setItem(
+      storageKey,
+      JSON.stringify({
+        state: {
+          customer: {
+            name: "  Retry Keeper  ",
+            email: "  RETRY@Example.COM  ",
+            password: "must-not-hydrate",
+          },
+        },
+        version: 0,
+      }),
+    );
+
+    await expect(freshModule.hydrateCustomerStore()).resolves.toBeUndefined();
+    expect(freshModule.useCustomerStore.getState()).toMatchObject({
+      customer: { name: "Retry Keeper", email: "retry@example.com" },
+      hasHydrated: true,
+      hydrationError: null,
+    });
+    expect(JSON.stringify(freshModule.useCustomerStore.getState())).not.toContain(
+      "must-not-hydrate",
+    );
   });
 
   it("signs out and removes the persisted customer", () => {

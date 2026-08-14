@@ -8,6 +8,7 @@ import type { CustomerSession } from "./commerce/types";
 export type CustomerState = {
   customer: CustomerSession | null;
   hasHydrated: boolean;
+  hydrationError: string | null;
   signIn(email: string): void;
   register(name: string, email: string): void;
   signOut(): void;
@@ -31,6 +32,7 @@ export const useCustomerStore = create<CustomerState>()(
     (set) => ({
       customer: null,
       hasHydrated: false,
+      hydrationError: null,
       signIn: (email) => {
         const normalizedEmail = normalizeEmail(email);
         set({
@@ -55,8 +57,19 @@ export const useCustomerStore = create<CustomerState>()(
           customer: sanitizeCustomer(persisted.customer ?? null),
         };
       },
-      onRehydrateStorage: () => () => {
-        useCustomerStore.setState({ hasHydrated: true });
+      onRehydrateStorage: () => (_state, error) => {
+        if (error) {
+          useCustomerStore.setState({
+            hasHydrated: false,
+            hydrationError: "Unable to restore saved customer data.",
+          });
+          return;
+        }
+
+        useCustomerStore.setState({
+          hasHydrated: true,
+          hydrationError: null,
+        });
       },
     },
   ),
@@ -64,5 +77,12 @@ export const useCustomerStore = create<CustomerState>()(
 
 export async function hydrateCustomerStore(): Promise<void> {
   if (typeof window === "undefined") return;
+
+  const state = useCustomerStore.getState();
+  state.hasHydrated = false;
+  state.hydrationError = null;
   await useCustomerStore.persist.rehydrate();
+
+  const hydrationError = useCustomerStore.getState().hydrationError;
+  if (hydrationError) throw new Error(hydrationError);
 }

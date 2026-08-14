@@ -8,7 +8,11 @@ import { useCustomerStore } from "@/lib/customer-store";
 
 describe("header account entry", () => {
   beforeEach(() => {
-    useCustomerStore.setState({ customer: null, hasHydrated: false });
+    useCustomerStore.setState({
+      customer: null,
+      hasHydrated: false,
+      hydrationError: null,
+    });
     useCustomerStore.persist.clearStorage();
   });
 
@@ -48,6 +52,22 @@ describe("header account entry", () => {
     expect(await screen.findByRole("button", { name: /account for stored keeper/i })).toHaveTextContent(
       "Stored",
     );
+  });
+
+  it("falls back to a safe signed-out control when persisted data is corrupted", async () => {
+    localStorage.setItem("heritagekeep-customer", "{not-json");
+
+    render(<Header />);
+
+    expect(await screen.findByRole("link", { name: /sign in/i })).toHaveAttribute(
+      "href",
+      "/auth/login",
+    );
+    expect(useCustomerStore.getState()).toMatchObject({
+      customer: null,
+      hasHydrated: false,
+      hydrationError: "Unable to restore saved customer data.",
+    });
   });
 
   it("opens a keyboard-usable account menu and returns focus when Escape closes it", async () => {
