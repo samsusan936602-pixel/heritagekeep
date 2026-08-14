@@ -38,9 +38,10 @@ export default function LoginPage() {
 
     setPending(true);
     try {
-      await Promise.resolve();
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
       signIn(normalizedEmail);
       router.push(getSafeReturnTo(window.location.search));
+      setPending(false);
     } catch {
       setErrors({ submit: "We could not sign you in. Please try again." });
       setPending(false);
@@ -91,9 +92,21 @@ export default function LoginPage() {
           error={errors.password}
         />
 
+        <div className="-mt-2 text-right">
+          <Link href="/contact" className="text-sm font-semibold text-gold underline-offset-4 hover:underline">
+            Forgot password?
+          </Link>
+        </div>
+
         {errors.submit && (
           <p role="alert" aria-live="polite" className="text-sm text-brick">
             {errors.submit}
+          </p>
+        )}
+
+        {pending && (
+          <p role="status" aria-live="polite" className="sr-only">
+            Signing in to your account.
           </p>
         )}
 

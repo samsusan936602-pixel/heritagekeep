@@ -46,7 +46,7 @@ describe("header account entry", () => {
     render(<Header />);
 
     expect(await screen.findByRole("button", { name: /account for stored keeper/i })).toHaveTextContent(
-      "Stored Keeper",
+      "Stored",
     );
   });
 
@@ -59,9 +59,11 @@ describe("header account entry", () => {
     render(<Header />);
 
     const trigger = screen.getByRole("button", { name: /account for avery keeper/i });
+    expect(trigger).toHaveTextContent("Avery");
+    expect(trigger).not.toHaveTextContent("Keeper");
     await user.click(trigger);
     expect(screen.getByRole("menu")).toBeInTheDocument();
-    expect(screen.getByText("avery@example.com")).toBeInTheDocument();
+    expect(screen.getByText("Account: avery@example.com")).toBeInTheDocument();
 
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();

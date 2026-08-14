@@ -23,6 +23,9 @@ export default function Header() {
   const customer = useCustomerStore((state) => state.customer);
   const hasHydrated = useCustomerStore((state) => state.hasHydrated);
   const signOut = useCustomerStore((state) => state.signOut);
+  const firstName = customer
+    ? customer.name.split(/\s+/).find(Boolean) ?? customer.email.split("@", 1)[0]
+    : "";
 
   useEffect(() => {
     setMounted(true);
@@ -137,7 +140,7 @@ export default function Header() {
                 >
                   <User aria-hidden="true" size={21} />
                   <span className="hidden max-w-24 truncate text-sm font-semibold md:inline">
-                    {customer.name}
+                    {firstName}
                   </span>
                   <ChevronDown
                     aria-hidden="true"
@@ -155,7 +158,9 @@ export default function Header() {
                   >
                     <div className="border-b border-parchment px-3 py-2.5">
                       <p className="truncate text-sm font-semibold text-walnut">{customer.name}</p>
-                      <p className="mt-0.5 truncate text-xs text-warm-gray">{customer.email}</p>
+                      <p className="mt-0.5 truncate text-xs text-warm-gray">
+                        Account: {customer.email}
+                      </p>
                     </div>
                     <button
                       type="button"

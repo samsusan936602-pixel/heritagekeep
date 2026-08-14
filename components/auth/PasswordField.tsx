@@ -28,6 +28,7 @@ export default function PasswordField({
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
   const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
+  const accessibleLabel = label.replace(/\b\w/g, (character) => character.toUpperCase());
 
   return (
     <div>
@@ -54,7 +55,7 @@ export default function PasswordField({
         />
         <button
           type="button"
-          aria-label={revealed ? "Hide password" : "Show password"}
+          aria-label={`${revealed ? "Hide" : "Show"} ${accessibleLabel}`}
           aria-pressed={revealed}
           onClick={() => setRevealed((current) => !current)}
           className="absolute right-2 top-1/2 flex min-h-10 min-w-10 -translate-y-1/2 items-center justify-center rounded-md text-warm-gray transition-colors hover:text-gold"

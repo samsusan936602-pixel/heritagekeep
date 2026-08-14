@@ -43,9 +43,10 @@ export default function RegisterPage() {
 
     setPending(true);
     try {
-      await Promise.resolve();
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
       register(normalizedName, normalizedEmail);
       router.push(getSafeReturnTo(window.location.search));
+      setPending(false);
     } catch {
       setErrors({ submit: "We could not create your account. Please try again." });
       setPending(false);
@@ -169,6 +170,12 @@ export default function RegisterPage() {
         {errors.submit && (
           <p role="alert" aria-live="polite" className="text-sm text-brick">
             {errors.submit}
+          </p>
+        )}
+
+        {pending && (
+          <p role="status" aria-live="polite" className="sr-only">
+            Creating your account.
           </p>
         )}
 

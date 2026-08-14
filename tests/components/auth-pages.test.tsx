@@ -1,6 +1,6 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import LoginPage from "@/app/auth/login/page";
 import RegisterPage from "@/app/auth/register/page";
@@ -18,6 +18,10 @@ describe("account pages", () => {
     window.history.replaceState({}, "", "/auth/login");
     useCustomerStore.setState({ customer: null, hasHydrated: true });
     useCustomerStore.persist.clearStorage();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it("reports an invalid login email inline", async () => {
@@ -44,6 +48,15 @@ describe("account pages", () => {
 
     expect(await screen.findByText(/at least 8 characters/i)).toBeInTheDocument();
     expect(push).not.toHaveBeenCalled();
+  });
+
+  it("links password recovery to contact support", () => {
+    render(<LoginPage />);
+
+    expect(screen.getByRole("link", { name: /forgot password/i })).toHaveAttribute(
+      "href",
+      "/contact",
+    );
   });
 
   it("signs in with a normalized email, stores no password, and honors a safe return path", async () => {
@@ -94,6 +107,25 @@ describe("account pages", () => {
     expect(password).toHaveAttribute("type", "password");
   });
 
+  it("announces login submission until the async boundary completes", async () => {
+    vi.useFakeTimers();
+    render(<LoginPage />);
+    fireEvent.change(screen.getByLabelText(/email address/i), {
+      target: { value: "keeper@example.com" },
+    });
+    fireEvent.change(screen.getByLabelText(/^password$/i), {
+      target: { value: "archival-care" },
+    });
+
+    fireEvent.submit(screen.getByRole("button", { name: /^sign in$/i }).closest("form")!);
+
+    expect(screen.getByRole("status")).toHaveTextContent(/signing in/i);
+    expect(push).not.toHaveBeenCalled();
+    await act(async () => vi.runAllTimersAsync());
+    expect(push).toHaveBeenCalledWith("/");
+    vi.useRealTimers();
+  });
+
   it("reports short and mismatched registration passwords", async () => {
     const user = userEvent.setup();
     render(<RegisterPage />);
@@ -101,12 +133,19 @@ describe("account pages", () => {
     await user.type(screen.getByLabelText(/full name/i), "Avery Keeper");
     await user.type(screen.getByLabelText(/email address/i), "avery@example.com");
     await user.type(screen.getByLabelText(/^password$/i), "short");
-    await user.type(screen.getByLabelText(/confirm password/i), "different");
+    await user.type(screen.getByLabelText(/confirm password/i, { selector: "input" }), "different");
     await user.click(screen.getByRole("checkbox", { name: /i agree/i }));
     await user.click(screen.getByRole("button", { name: /create account/i }));
 
     expect(await screen.findByText(/at least 8 characters/i)).toBeInTheDocument();
     expect(screen.getByText(/passwords do not match/i)).toBeInTheDocument();
+  });
+
+  it("gives each registration password reveal its field name", () => {
+    render(<RegisterPage />);
+
+    expect(screen.getByRole("button", { name: "Show Password" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Show Confirm Password" })).toBeInTheDocument();
   });
 
   it("requires acceptance of the terms", async () => {
@@ -116,7 +155,10 @@ describe("account pages", () => {
     await user.type(screen.getByLabelText(/full name/i), "Avery Keeper");
     await user.type(screen.getByLabelText(/email address/i), "avery@example.com");
     await user.type(screen.getByLabelText(/^password$/i), "archival-care");
-    await user.type(screen.getByLabelText(/confirm password/i), "archival-care");
+    await user.type(
+      screen.getByLabelText(/confirm password/i, { selector: "input" }),
+      "archival-care",
+    );
     await user.click(screen.getByRole("button", { name: /create account/i }));
 
     expect(await screen.findByText(/accept the terms/i)).toBeInTheDocument();
@@ -131,7 +173,10 @@ describe("account pages", () => {
     await user.type(screen.getByLabelText(/full name/i), "  Avery Keeper  ");
     await user.type(screen.getByLabelText(/email address/i), "  AVERY@Example.COM  ");
     await user.type(screen.getByLabelText(/^password$/i), "archival-care");
-    await user.type(screen.getByLabelText(/confirm password/i), "archival-care");
+    await user.type(
+      screen.getByLabelText(/confirm password/i, { selector: "input" }),
+      "archival-care",
+    );
     await user.click(screen.getByRole("checkbox", { name: /i agree/i }));
     await user.click(screen.getByRole("button", { name: /create account/i }));
 
@@ -141,5 +186,31 @@ describe("account pages", () => {
       email: "avery@example.com",
     });
     expect(localStorage.getItem("heritagekeep-customer")).not.toContain("archival-care");
+  });
+
+  it("announces registration submission until the async boundary completes", async () => {
+    vi.useFakeTimers();
+    render(<RegisterPage />);
+    fireEvent.change(screen.getByLabelText(/full name/i), {
+      target: { value: "Avery Keeper" },
+    });
+    fireEvent.change(screen.getByLabelText(/email address/i), {
+      target: { value: "avery@example.com" },
+    });
+    fireEvent.change(screen.getByLabelText(/^password$/i), {
+      target: { value: "archival-care" },
+    });
+    fireEvent.change(screen.getByLabelText(/confirm password/i, { selector: "input" }), {
+      target: { value: "archival-care" },
+    });
+    fireEvent.click(screen.getByRole("checkbox", { name: /i agree/i }));
+
+    fireEvent.submit(screen.getByRole("button", { name: /^create account$/i }).closest("form")!);
+
+    expect(screen.getByRole("status")).toHaveTextContent(/creating your account/i);
+    expect(push).not.toHaveBeenCalled();
+    await act(async () => vi.runAllTimersAsync());
+    expect(push).toHaveBeenCalledWith("/");
+    vi.useRealTimers();
   });
 });
