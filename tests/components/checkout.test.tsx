@@ -210,6 +210,9 @@ describe("four-step checkout", () => {
     expect(useCartStore.getState().items).toEqual([cartItem]);
     expect(useOrderStore.getState().latestOrder).toBeNull();
     expect(push).not.toHaveBeenCalled();
+    expect(progressStep("Review")).toHaveAttribute("aria-current", "step");
+    expect(screen.getByText(/•••• 4242/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Try placing order again" })).toBeEnabled();
   });
 
   it("associates billing errors and focuses the first invalid billing field", async () => {

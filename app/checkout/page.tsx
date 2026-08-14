@@ -189,7 +189,6 @@ export default function CheckoutPage() {
         totals,
       });
       setLatestOrder(order);
-      setPayment(emptyPayment);
       clearCart();
       router.push("/checkout/confirmation");
     } catch {
