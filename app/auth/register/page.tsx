@@ -3,9 +3,13 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Mail, User } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import AuthShell, { getSafeReturnTo } from "@/components/auth/AuthShell";
+import AuthShell, {
+  focusFirstField,
+  getSafeReturnTo,
+  runCustomerSubmission,
+} from "@/components/auth/AuthShell";
 import PasswordField from "@/components/auth/PasswordField";
 import { useCustomerStore } from "@/lib/customer-store";
 
@@ -18,6 +22,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export default function RegisterPage() {
   const router = useRouter();
   const register = useCustomerStore((state) => state.register);
+  const signOut = useCustomerStore((state) => state.signOut);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -25,9 +30,20 @@ export default function RegisterPage() {
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [errors, setErrors] = useState<RegisterErrors>({});
   const [pending, setPending] = useState(false);
+  const mountedRef = useRef(true);
+  const submissionRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      mountedRef.current = false;
+      submissionRef.current?.abort();
+    };
+  }, []);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (submissionRef.current) return;
+    const form = event.currentTarget;
     const normalizedName = name.trim();
     const normalizedEmail = email.trim().toLowerCase();
     const nextErrors: RegisterErrors = {};
@@ -39,17 +55,38 @@ export default function RegisterPage() {
     if (!termsAccepted) nextErrors.terms = "Please accept the terms to create your account.";
 
     setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) return;
+    if (Object.keys(nextErrors).length > 0) {
+      focusFirstField(form, [
+        ...(nextErrors.name ? ["name"] : []),
+        ...(nextErrors.email ? ["email"] : []),
+        ...(nextErrors.password ? ["password"] : []),
+        ...(nextErrors.confirmPassword ? ["confirmPassword"] : []),
+        ...(nextErrors.terms ? ["terms"] : []),
+      ]);
+      return;
+    }
 
+    const controller = new AbortController();
+    submissionRef.current = controller;
     setPending(true);
     try {
-      await new Promise<void>((resolve) => setTimeout(resolve, 0));
-      register(normalizedName, normalizedEmail);
-      router.push(getSafeReturnTo(window.location.search));
-      setPending(false);
+      const committed = await runCustomerSubmission({
+        signal: controller.signal,
+        commit: () => register(normalizedName, normalizedEmail),
+        rollback: signOut,
+      });
+      if (committed && mountedRef.current && !controller.signal.aborted) {
+        router.push(getSafeReturnTo(window.location.search));
+      }
     } catch {
-      setErrors({ submit: "We could not create your account. Please try again." });
-      setPending(false);
+      if (mountedRef.current) {
+        setErrors({ submit: "We could not create your account. Please try again." });
+      }
+    } finally {
+      if (mountedRef.current && submissionRef.current === controller) {
+        submissionRef.current = null;
+        setPending(false);
+      }
     }
   };
 
@@ -139,8 +176,10 @@ export default function RegisterPage() {
         />
 
         <div>
-          <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-warm-gray">
+          <div className="flex items-start gap-3 text-sm leading-relaxed text-warm-gray">
             <input
+              id="register-terms"
+              name="terms"
               type="checkbox"
               checked={termsAccepted}
               onChange={(event) => setTermsAccepted(event.target.checked)}
@@ -148,18 +187,21 @@ export default function RegisterPage() {
               aria-describedby={errors.terms ? "register-terms-error" : undefined}
               className="mt-1 h-4 w-4 rounded border-parchment accent-walnut"
             />
-            <span>
-              I agree to the{" "}
-              <Link href="/policies/terms" className="font-medium text-gold underline-offset-4 hover:underline">
-                Terms of Service
-              </Link>{" "}
-              and{" "}
-              <Link href="/policies/privacy" className="font-medium text-gold underline-offset-4 hover:underline">
-                Privacy Policy
-              </Link>
-              .
-            </span>
-          </label>
+            <div>
+              <label htmlFor="register-terms" className="cursor-pointer">
+                I agree to these policies.
+              </label>
+              <p className="mt-0.5">
+                <Link href="/policies/terms" className="font-medium text-gold underline-offset-4 hover:underline">
+                  Terms of Service
+                </Link>{" "}
+                and{" "}
+                <Link href="/policies/privacy" className="font-medium text-gold underline-offset-4 hover:underline">
+                  Privacy Policy
+                </Link>
+              </p>
+            </div>
+          </div>
           {errors.terms && (
             <p id="register-terms-error" role="alert" className="mt-1.5 text-sm text-brick">
               {errors.terms}

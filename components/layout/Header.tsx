@@ -44,6 +44,8 @@ export default function Header() {
   useEffect(() => {
     if (!accountOpen) return;
 
+    menuRef.current?.querySelector<HTMLElement>("[role='menuitem']")?.focus();
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -51,9 +53,27 @@ export default function Header() {
         accountTriggerRef.current?.focus();
       }
     };
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (!menuRef.current?.contains(target) && !accountTriggerRef.current?.contains(target)) {
+        setAccountOpen(false);
+      }
+    };
+    const handleFocusIn = (event: FocusEvent) => {
+      const target = event.target as Node;
+      if (!menuRef.current?.contains(target) && !accountTriggerRef.current?.contains(target)) {
+        setAccountOpen(false);
+      }
+    };
 
     document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("focusin", handleFocusIn);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("focusin", handleFocusIn);
+    };
   }, [accountOpen]);
 
   useEffect(() => {
@@ -71,7 +91,7 @@ export default function Header() {
           : "bg-paper"
       )}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-2 min-[360px]:px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 md:h-20">
           {/* Mobile menu button */}
           <button
@@ -83,8 +103,8 @@ export default function Header() {
           </button>
 
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 group">
-            <span className="font-display text-2xl md:text-3xl font-bold text-walnut group-hover:text-gold transition-colors">
+          <Link href="/" className="flex items-center gap-2 text-xl min-[360px]:text-2xl md:text-3xl group">
+            <span className="font-display font-bold text-walnut group-hover:text-gold transition-colors">
               Heritage
               <span className="gradient-gold">Keep</span>
             </span>
@@ -107,7 +127,7 @@ export default function Header() {
           {/* Right icons */}
           <div className="flex items-center gap-1 sm:gap-2">
             <button
-              className="p-2 text-walnut hover:text-gold transition-colors"
+              className="hidden min-[360px]:flex p-2 text-walnut hover:text-gold transition-colors"
               aria-label="Search"
             >
               <Search size={22} />
@@ -129,11 +149,6 @@ export default function Header() {
                     if (event.key === "ArrowDown") {
                       event.preventDefault();
                       setAccountOpen(true);
-                      requestAnimationFrame(() => {
-                        menuRef.current
-                          ?.querySelector<HTMLElement>("[role='menuitem']")
-                          ?.focus();
-                      });
                     }
                   }}
                   className="flex min-h-10 max-w-40 items-center gap-1.5 rounded-md px-2 text-walnut transition-colors hover:bg-parchment/60 hover:text-gold"

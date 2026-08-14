@@ -7,6 +7,11 @@ import RegisterPage from "@/app/auth/register/page";
 import { useCustomerStore } from "@/lib/customer-store";
 
 const { push } = vi.hoisted(() => ({ push: vi.fn() }));
+const originalActions = {
+  register: useCustomerStore.getState().register,
+  signIn: useCustomerStore.getState().signIn,
+  signOut: useCustomerStore.getState().signOut,
+};
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push }),
@@ -16,12 +21,17 @@ describe("account pages", () => {
   beforeEach(() => {
     push.mockReset();
     window.history.replaceState({}, "", "/auth/login");
-    useCustomerStore.setState({ customer: null, hasHydrated: true });
+    useCustomerStore.setState({
+      customer: null,
+      hasHydrated: true,
+      ...originalActions,
+    });
     useCustomerStore.persist.clearStorage();
   });
 
   afterEach(() => {
     vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
   it("reports an invalid login email inline", async () => {
@@ -35,6 +45,7 @@ describe("account pages", () => {
     const error = await screen.findByText(/enter a valid email address/i);
     expect(error).toHaveAttribute("role", "alert");
     expect(screen.getByLabelText(/email address/i)).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByLabelText(/email address/i)).toHaveFocus();
     expect(push).not.toHaveBeenCalled();
   });
 
@@ -126,6 +137,66 @@ describe("account pages", () => {
     vi.useRealTimers();
   });
 
+  it("does not commit or navigate when a pending login unmounts", async () => {
+    vi.useFakeTimers();
+    const { unmount } = render(<LoginPage />);
+    fireEvent.change(screen.getByLabelText(/email address/i), {
+      target: { value: "keeper@example.com" },
+    });
+    fireEvent.change(screen.getByLabelText(/^password$/i), {
+      target: { value: "archival-care" },
+    });
+    fireEvent.submit(screen.getByRole("button", { name: /^sign in$/i }).closest("form")!);
+
+    unmount();
+    await act(async () => vi.runAllTimersAsync());
+
+    expect(useCustomerStore.getState().customer).toBeNull();
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it("ignores repeated login submissions while one is pending", async () => {
+    vi.useFakeTimers();
+    const signIn = vi.fn(originalActions.signIn);
+    useCustomerStore.setState({ signIn });
+    render(<LoginPage />);
+    fireEvent.change(screen.getByLabelText(/email address/i), {
+      target: { value: "keeper@example.com" },
+    });
+    fireEvent.change(screen.getByLabelText(/^password$/i), {
+      target: { value: "archival-care" },
+    });
+    const form = screen.getByRole("button", { name: /^sign in$/i }).closest("form")!;
+
+    fireEvent.submit(form);
+    fireEvent.submit(form);
+    await act(async () => vi.runAllTimersAsync());
+
+    expect(signIn).toHaveBeenCalledTimes(1);
+    expect(push).toHaveBeenCalledTimes(1);
+  });
+
+  it("rolls back a login when customer persistence fails", async () => {
+    vi.useFakeTimers();
+    vi.spyOn(Storage.prototype, "setItem").mockImplementationOnce(() => {
+      throw new Error("storage unavailable");
+    });
+    render(<LoginPage />);
+    fireEvent.change(screen.getByLabelText(/email address/i), {
+      target: { value: "keeper@example.com" },
+    });
+    fireEvent.change(screen.getByLabelText(/^password$/i), {
+      target: { value: "archival-care" },
+    });
+    fireEvent.submit(screen.getByRole("button", { name: /^sign in$/i }).closest("form")!);
+
+    await act(async () => vi.runAllTimersAsync());
+
+    expect(useCustomerStore.getState().customer).toBeNull();
+    expect(screen.getByRole("alert")).toHaveTextContent(/could not sign you in/i);
+    expect(push).not.toHaveBeenCalled();
+  });
+
   it("reports short and mismatched registration passwords", async () => {
     const user = userEvent.setup();
     render(<RegisterPage />);
@@ -139,6 +210,7 @@ describe("account pages", () => {
 
     expect(await screen.findByText(/at least 8 characters/i)).toBeInTheDocument();
     expect(screen.getByText(/passwords do not match/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^password$/i)).toHaveFocus();
   });
 
   it("gives each registration password reveal its field name", () => {
@@ -163,6 +235,19 @@ describe("account pages", () => {
 
     expect(await screen.findByText(/accept the terms/i)).toBeInTheDocument();
     expect(push).not.toHaveBeenCalled();
+  });
+
+  it("does not toggle terms acceptance when a policy link is clicked", async () => {
+    render(<RegisterPage />);
+    const checkbox = screen.getByRole("checkbox", { name: /i agree/i });
+    const termsLink = screen.getByRole("link", { name: /terms of service/i });
+
+    termsLink.addEventListener("click", (event) => event.preventDefault(), { once: true });
+    fireEvent.click(termsLink);
+
+    expect(checkbox).not.toBeChecked();
+    expect(checkbox).toHaveAttribute("id", "register-terms");
+    expect(termsLink.closest("label")).toBeNull();
   });
 
   it("registers with normalized fields and persists no password", async () => {
@@ -212,5 +297,33 @@ describe("account pages", () => {
     await act(async () => vi.runAllTimersAsync());
     expect(push).toHaveBeenCalledWith("/");
     vi.useRealTimers();
+  });
+
+  it("rolls back registration when customer persistence fails", async () => {
+    vi.useFakeTimers();
+    vi.spyOn(Storage.prototype, "setItem").mockImplementationOnce(() => {
+      throw new Error("storage unavailable");
+    });
+    render(<RegisterPage />);
+    fireEvent.change(screen.getByLabelText(/full name/i), {
+      target: { value: "Avery Keeper" },
+    });
+    fireEvent.change(screen.getByLabelText(/email address/i), {
+      target: { value: "avery@example.com" },
+    });
+    fireEvent.change(screen.getByLabelText(/^password$/i), {
+      target: { value: "archival-care" },
+    });
+    fireEvent.change(screen.getByLabelText(/confirm password/i, { selector: "input" }), {
+      target: { value: "archival-care" },
+    });
+    fireEvent.click(screen.getByRole("checkbox", { name: /i agree/i }));
+    fireEvent.submit(screen.getByRole("button", { name: /^create account$/i }).closest("form")!);
+
+    await act(async () => vi.runAllTimersAsync());
+
+    expect(useCustomerStore.getState().customer).toBeNull();
+    expect(screen.getByRole("alert")).toHaveTextContent(/could not create your account/i);
+    expect(push).not.toHaveBeenCalled();
   });
 });

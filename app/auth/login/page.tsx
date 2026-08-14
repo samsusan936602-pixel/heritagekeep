@@ -3,9 +3,13 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Mail } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import AuthShell, { getSafeReturnTo } from "@/components/auth/AuthShell";
+import AuthShell, {
+  focusFirstField,
+  getSafeReturnTo,
+  runCustomerSubmission,
+} from "@/components/auth/AuthShell";
 import PasswordField from "@/components/auth/PasswordField";
 import { useCustomerStore } from "@/lib/customer-store";
 
@@ -16,13 +20,25 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export default function LoginPage() {
   const router = useRouter();
   const signIn = useCustomerStore((state) => state.signIn);
+  const signOut = useCustomerStore((state) => state.signOut);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<LoginErrors>({});
   const [pending, setPending] = useState(false);
+  const mountedRef = useRef(true);
+  const submissionRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      mountedRef.current = false;
+      submissionRef.current?.abort();
+    };
+  }, []);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (submissionRef.current) return;
+    const form = event.currentTarget;
     const normalizedEmail = email.trim().toLowerCase();
     const nextErrors: LoginErrors = {};
 
@@ -34,17 +50,35 @@ export default function LoginPage() {
     }
 
     setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) return;
+    if (Object.keys(nextErrors).length > 0) {
+      focusFirstField(form, [
+        ...(nextErrors.email ? ["email"] : []),
+        ...(nextErrors.password ? ["password"] : []),
+      ]);
+      return;
+    }
 
+    const controller = new AbortController();
+    submissionRef.current = controller;
     setPending(true);
     try {
-      await new Promise<void>((resolve) => setTimeout(resolve, 0));
-      signIn(normalizedEmail);
-      router.push(getSafeReturnTo(window.location.search));
-      setPending(false);
+      const committed = await runCustomerSubmission({
+        signal: controller.signal,
+        commit: () => signIn(normalizedEmail),
+        rollback: signOut,
+      });
+      if (committed && mountedRef.current && !controller.signal.aborted) {
+        router.push(getSafeReturnTo(window.location.search));
+      }
     } catch {
-      setErrors({ submit: "We could not sign you in. Please try again." });
-      setPending(false);
+      if (mountedRef.current) {
+        setErrors({ submit: "We could not sign you in. Please try again." });
+      }
+    } finally {
+      if (mountedRef.current && submissionRef.current === controller) {
+        submissionRef.current = null;
+        setPending(false);
+      }
     }
   };
 

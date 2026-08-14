@@ -7,6 +7,71 @@ type AuthShellProps = {
   subtitle: string;
 };
 
+type CustomerSubmissionOptions = {
+  commit(): void;
+  rollback(): void;
+  signal: AbortSignal;
+};
+
+function waitForBrowserPaint(signal: AbortSignal): Promise<boolean> {
+  return new Promise((resolve) => {
+    if (signal.aborted) {
+      resolve(false);
+      return;
+    }
+
+    const frame = requestAnimationFrame(() => {
+      signal.removeEventListener("abort", handleAbort);
+      resolve(!signal.aborted);
+    });
+    const handleAbort = () => {
+      cancelAnimationFrame(frame);
+      resolve(false);
+    };
+
+    signal.addEventListener("abort", handleAbort, { once: true });
+  });
+}
+
+export async function runCustomerSubmission({
+  commit,
+  rollback,
+  signal,
+}: CustomerSubmissionOptions): Promise<boolean> {
+  const canCommit = await waitForBrowserPaint(signal);
+  if (!canCommit) return false;
+
+  try {
+    commit();
+    if (signal.aborted) {
+      try {
+        rollback();
+      } catch {
+        // The store mutates memory before persistence, so rollback can still succeed when storage throws.
+      }
+      return false;
+    }
+    return true;
+  } catch (error) {
+    try {
+      rollback();
+    } catch {
+      // Preserve the original persistence error while the store rolls memory back to signed out.
+    }
+    throw error;
+  }
+}
+
+export function focusFirstField(form: HTMLFormElement, names: string[]): void {
+  for (const name of names) {
+    const field = form.elements.namedItem(name);
+    if (field instanceof HTMLElement) {
+      field.focus();
+      return;
+    }
+  }
+}
+
 export function getSafeReturnTo(search: string): string {
   const target = new URLSearchParams(search).get("returnTo");
 
