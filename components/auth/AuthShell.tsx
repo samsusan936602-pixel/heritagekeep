@@ -72,7 +72,12 @@ export function focusFirstField(form: HTMLFormElement, names: string[]): void {
   }
 }
 
-export function getSafeReturnTo(search: string): string {
+function normalizePathname(pathname: string): string {
+  const normalized = pathname.replace(/\/+$/, "");
+  return normalized || "/";
+}
+
+export function getSafeReturnTo(search: string, currentPathname: string): string {
   const target = new URLSearchParams(search).get("returnTo");
 
   if (
@@ -83,6 +88,15 @@ export function getSafeReturnTo(search: string): string {
   ) {
     return "/";
   }
+
+  const targetPathname = normalizePathname(new URL(target, "https://heritagekeep.local").pathname);
+  const blockedPathnames = new Set([
+    normalizePathname(currentPathname),
+    "/auth/login",
+    "/auth/register",
+  ]);
+
+  if (blockedPathnames.has(targetPathname)) return "/";
 
   return target;
 }

@@ -107,6 +107,22 @@ describe("account pages", () => {
     await waitFor(() => expect(push).toHaveBeenCalledWith("/"));
   });
 
+  it("rejects a login return target that resolves to the current auth page", async () => {
+    const user = userEvent.setup();
+    window.history.replaceState(
+      {},
+      "",
+      `/auth/login?returnTo=${encodeURIComponent("/auth/login?next=again#form")}`,
+    );
+    render(<LoginPage />);
+
+    await user.type(screen.getByLabelText(/email address/i), "keeper@example.com");
+    await user.type(screen.getByLabelText(/^password$/i), "archival-care");
+    await user.click(screen.getByRole("button", { name: /sign in/i }));
+
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/"));
+  });
+
   it("reveals and hides a password accessibly", async () => {
     const user = userEvent.setup();
     render(<LoginPage />);
@@ -338,6 +354,28 @@ describe("account pages", () => {
       email: "avery@example.com",
     });
     expect(localStorage.getItem("heritagekeep-customer")).not.toContain("archival-care");
+  });
+
+  it("rejects a registration return target that resolves to the current auth page", async () => {
+    const user = userEvent.setup();
+    window.history.replaceState(
+      {},
+      "",
+      `/auth/register?returnTo=${encodeURIComponent("/auth/register?next=again#form")}`,
+    );
+    render(<RegisterPage />);
+
+    await user.type(screen.getByLabelText(/full name/i), "Avery Keeper");
+    await user.type(screen.getByLabelText(/email address/i), "avery@example.com");
+    await user.type(screen.getByLabelText(/^password$/i), "archival-care");
+    await user.type(
+      screen.getByLabelText(/confirm password/i, { selector: "input" }),
+      "archival-care",
+    );
+    await user.click(screen.getByRole("checkbox", { name: /i agree/i }));
+    await user.click(screen.getByRole("button", { name: /create account/i }));
+
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/"));
   });
 
   it("announces registration submission until the async boundary completes", async () => {

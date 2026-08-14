@@ -70,7 +70,7 @@ export default function LoginPage() {
         rollback: signOut,
       });
       if (committed && mountedRef.current && !controller.signal.aborted) {
-        router.push(getSafeReturnTo(window.location.search));
+        router.push(getSafeReturnTo(window.location.search, window.location.pathname));
         navigationStarted = true;
       }
     } catch {
