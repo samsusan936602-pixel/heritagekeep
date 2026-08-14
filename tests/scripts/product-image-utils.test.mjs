@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import path from "node:path";
 import test from "node:test";
 
 import {
@@ -11,6 +12,7 @@ import * as productImageUtils from "../../scripts/product-image-utils.mjs";
 
 const shopifyUrl =
   "https://cdn.shopify.com/s/files/1/0000/files/Photo%20Box.jpg?v=1";
+const jpegBody = Buffer.from([0xff, 0xd8, 0xff, 0xe0]);
 
 async function readOriginalImageSource() {
   const manifest = JSON.parse(
@@ -59,14 +61,26 @@ test("production marking-pen images use the source store's real Shopify assets",
   );
 });
 
-test("localFileName creates a deterministic slug, URL hash, and original extension", () => {
+test("localFileName creates a deterministic slug, URL hash, and verified extension", () => {
   assert.equal(
-    localFileName("https://cdn.shopify.com/x/Photo%20Box.jpg?v=1"),
+    localFileName(
+      "https://cdn.shopify.com/x/Photo%20Box.jpg?v=1",
+      "image/jpeg",
+      jpegBody,
+    ),
     "photo-box-bb2c7b87.jpg",
   );
   assert.notEqual(
-    localFileName("https://cdn.shopify.com/x/Photo%20Box.jpg?v=1"),
-    localFileName("https://cdn.shopify.com/x/Photo%20Box.jpg?v=2"),
+    localFileName(
+      "https://cdn.shopify.com/x/Photo%20Box.jpg?v=1",
+      "image/jpeg",
+      jpegBody,
+    ),
+    localFileName(
+      "https://cdn.shopify.com/x/Photo%20Box.jpg?v=2",
+      "image/jpeg",
+      jpegBody,
+    ),
   );
 });
 
@@ -82,9 +96,59 @@ test("localFileName rejects non-HTTPS and unsupported image URLs", () => {
 });
 
 test("detectImageContentType identifies image bytes independently of URL extension", () => {
-  const jpegBody = Buffer.from([0xff, 0xd8, 0xff, 0xe0]);
-
   assert.equal(productImageUtils.detectImageContentType(jpegBody), "image/jpeg");
+});
+
+test("localFileName uses verified JPEG encoding when a webp URL serves JPEG bytes", () => {
+  assert.match(
+    localFileName(
+      "https://cdn.shopify.com/x/Photo%20Box.webp?v=1",
+      "image/jpeg",
+      jpegBody,
+    ),
+    /^photo-box-[a-f0-9]{8}\.jpg$/,
+  );
+});
+
+test("localFileName rejects a response header that disagrees with file magic", () => {
+  assert.throws(
+    () =>
+      localFileName(
+        "https://cdn.shopify.com/x/photo.webp",
+        "image/webp",
+        jpegBody,
+      ),
+    /Content-Type image\/webp does not match detected image\/jpeg/,
+  );
+});
+
+test("localized image extensions agree with manifest content type and file magic", async () => {
+  const manifest = JSON.parse(
+    await readFile(
+      new URL("../../public/images/products/manifest.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  const extensionByType = new Map([
+    ["image/jpeg", ".jpg"],
+    ["image/png", ".png"],
+    ["image/gif", ".gif"],
+    ["image/webp", ".webp"],
+  ]);
+
+  for (const entry of manifest) {
+    const body = await readFile(
+      new URL(`../../public${entry.localPath}`, import.meta.url),
+    );
+    const detectedContentType = productImageUtils.detectImageContentType(body);
+
+    assert.equal(entry.contentType, detectedContentType, entry.localPath);
+    assert.equal(
+      path.posix.extname(entry.localPath),
+      extensionByType.get(detectedContentType),
+      entry.localPath,
+    );
+  }
 });
 
 test("rewriteProductSource replaces only complete mapped Shopify URL values", () => {

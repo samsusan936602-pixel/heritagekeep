@@ -379,7 +379,7 @@ export const products: Product[] = [
     description: "Use in albums or other permanent mounting applications. Simply slide the photograph into the appropriate size sleeve, remove the release liner from the pressure sensitive strips on the back of the sleeve and press into place. The crystal clear 2 mil archival polyester (Melinex or equivalent) creates an effective barrier against fingerprints and other hazards. Price per package.",
     price: 14,
     category: "photo-storage",
-    images: ["/images/products/photomountingsleeve-de5c5ac7.webp", "/images/products/photomountingsleeve2-f2e6fe34.webp", "/images/products/photomountingsleeve3-ef33daa7.webp", "/images/products/photomountingsleeve4-0b744935.webp"],
+    images: ["/images/products/photomountingsleeve-de5c5ac7.jpg", "/images/products/photomountingsleeve2-f2e6fe34.jpg", "/images/products/photomountingsleeve3-ef33daa7.jpg", "/images/products/photomountingsleeve4-0b744935.jpg"],
     variants: [
       { id: "42844697100486", title: "4\" X 6\" / 780-0406 / 25/PKG", price: 14, available: true },
       { id: "42844697133254", title: "5\" X 7\" / 780-0507 / 25/PKG", price: 17.9, available: true },

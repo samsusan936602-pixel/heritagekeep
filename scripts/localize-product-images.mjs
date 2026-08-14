@@ -42,7 +42,7 @@ async function downloadImage(source, stagingDirectory) {
     throw new Error("empty response body");
   }
 
-  const fileName = localFileName(source);
+  const fileName = localFileName(source, contentType, body);
   await writeFile(path.join(stagingDirectory, fileName), body);
 
   return {
@@ -95,17 +95,15 @@ async function main() {
     throw new Error(`Expected 121 unique Shopify image URLs, found ${remoteUrls.length}`);
   }
 
-  const fileNames = remoteUrls.map(localFileName);
-  if (new Set(fileNames).size !== fileNames.length) {
-    throw new Error("Deterministic local filenames are not unique");
-  }
-
   const stagingDirectory = await mkdtemp(
     path.join(repositoryRoot, "public", "images", ".products-staging-"),
   );
 
   try {
     const manifest = await downloadAll(remoteUrls, stagingDirectory);
+    if (new Set(manifest.map(({ localPath }) => localPath)).size !== manifest.length) {
+      throw new Error("Deterministic local filenames are not unique");
+    }
     await writeFile(
       path.join(stagingDirectory, "manifest.json"),
       `${JSON.stringify(manifest, null, 2)}\n`,

@@ -2,7 +2,10 @@ import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { detectImageContentType } from "./product-image-utils.mjs";
+import {
+  detectImageContentType,
+  imageExtensionForContentType,
+} from "./product-image-utils.mjs";
 
 const repositoryRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -70,10 +73,14 @@ async function main() {
       const fileStats = await stat(filePath);
       const manifestEntry = manifestByPath.get(reference);
       const detectedContentType = detectImageContentType(body);
+      const expectedExtension = detectedContentType
+        ? imageExtensionForContentType(detectedContentType)
+        : null;
 
       if (
         body.length === 0 ||
         !detectedContentType ||
+        path.extname(filePath).toLowerCase() !== expectedExtension ||
         !manifestEntry ||
         manifestEntry.bytes !== fileStats.size ||
         typeof manifestEntry.source !== "string" ||

@@ -2,6 +2,12 @@ import { createHash } from "node:crypto";
 import path from "node:path";
 
 const supportedExtensions = new Set([".jpg", ".jpeg", ".png", ".webp", ".gif"]);
+const extensionByContentType = new Map([
+  ["image/jpeg", ".jpg"],
+  ["image/png", ".png"],
+  ["image/gif", ".gif"],
+  ["image/webp", ".webp"],
+]);
 const quotedShopifyImagePattern =
   /(["'])(https:\/\/cdn\.shopify\.com\/[^"']+)\1/g;
 
@@ -15,16 +21,28 @@ export function extractRemoteImageUrls(source) {
   return [...new Set(urls)].sort();
 }
 
-export function localFileName(sourceUrl) {
+export function localFileName(sourceUrl, contentType, body) {
   const url = new URL(sourceUrl);
   if (url.protocol !== "https:") {
     throw new Error(`Unsupported protocol: ${url.protocol}`);
   }
 
-  const extension = path.posix.extname(url.pathname).toLowerCase();
-  if (!supportedExtensions.has(extension)) {
-    throw new Error(`Unsupported image type: ${extension}`);
+  const sourceExtension = path.posix.extname(url.pathname).toLowerCase();
+  if (!supportedExtensions.has(sourceExtension)) {
+    throw new Error(`Unsupported image type: ${sourceExtension}`);
   }
+
+  const detectedContentType = detectImageContentType(body);
+  if (!detectedContentType) {
+    throw new Error("Unsupported or invalid image body");
+  }
+  const normalizedContentType = contentType?.split(";", 1)[0].trim().toLowerCase();
+  if (normalizedContentType !== detectedContentType) {
+    throw new Error(
+      `Content-Type ${normalizedContentType || "<missing>"} does not match detected ${detectedContentType}`,
+    );
+  }
+  const extension = imageExtensionForContentType(detectedContentType);
 
   const rawBase = decodeURIComponent(
     path.posix.basename(url.pathname, path.posix.extname(url.pathname)),
@@ -39,6 +57,14 @@ export function localFileName(sourceUrl) {
     .slice(0, 8);
 
   return `${base || "product"}-${hash}${extension}`;
+}
+
+export function imageExtensionForContentType(contentType) {
+  const extension = extensionByContentType.get(contentType);
+  if (!extension) {
+    throw new Error(`Unsupported image Content-Type: ${contentType}`);
+  }
+  return extension;
 }
 
 export function detectImageContentType(body) {
