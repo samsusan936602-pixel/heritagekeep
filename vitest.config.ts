@@ -1,5 +1,5 @@
 const path = require('node:path')
-const { defineConfig } = require('vitest/config')
+const { configDefaults, defineConfig } = require('vitest/config')
 
 module.exports = defineConfig({
   resolve: {
@@ -9,6 +9,7 @@ module.exports = defineConfig({
   },
   test: {
     environment: 'jsdom',
+    exclude: [...configDefaults.exclude, 'tests/scripts/**'],
     pool: 'threads',
     setupFiles: ['./tests/setup.ts'],
   },
