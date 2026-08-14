@@ -45,6 +45,7 @@ export interface OrderTotals {
 }
 
 export interface CompletedOrder {
+  /** Client-facing reference only; never use this value for authentication or as a unique primary key. */
   id: string;
   createdAt: string;
   contact: CheckoutContact;

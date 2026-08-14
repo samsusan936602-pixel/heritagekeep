@@ -7,28 +7,62 @@ import type { CustomerSession } from "./commerce/types";
 
 export type CustomerState = {
   customer: CustomerSession | null;
+  hasHydrated: boolean;
   signIn(email: string): void;
   register(name: string, email: string): void;
   signOut(): void;
 };
 
+function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
+function sanitizeCustomer(customer: CustomerSession | null): CustomerSession | null {
+  if (!customer) return null;
+
+  return {
+    name: customer.name.trim(),
+    email: normalizeEmail(customer.email),
+  };
+}
+
 export const useCustomerStore = create<CustomerState>()(
   persist(
     (set) => ({
       customer: null,
-      signIn: (email) =>
+      hasHydrated: false,
+      signIn: (email) => {
+        const normalizedEmail = normalizeEmail(email);
         set({
           customer: {
-            name: email.split("@", 1)[0],
-            email,
+            name: normalizedEmail.split("@", 1)[0],
+            email: normalizedEmail,
           },
-        }),
-      register: (name, email) => set({ customer: { name, email } }),
+        });
+      },
+      register: (name, email) =>
+        set({ customer: sanitizeCustomer({ name, email }) }),
       signOut: () => set({ customer: null }),
     }),
     {
       name: "heritagekeep-customer",
-      partialize: (state) => ({ customer: state.customer }),
+      skipHydration: true,
+      partialize: (state) => ({ customer: sanitizeCustomer(state.customer) }),
+      merge: (persistedState, currentState) => {
+        const persisted = persistedState as Partial<CustomerState>;
+        return {
+          ...currentState,
+          customer: sanitizeCustomer(persisted.customer ?? null),
+        };
+      },
+      onRehydrateStorage: () => () => {
+        useCustomerStore.setState({ hasHydrated: true });
+      },
     },
   ),
 );
+
+export async function hydrateCustomerStore(): Promise<void> {
+  if (typeof window === "undefined") return;
+  await useCustomerStore.persist.rehydrate();
+}

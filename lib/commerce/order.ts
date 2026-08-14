@@ -35,6 +35,7 @@ export function createCompletedOrder(
   const bytes = (dependencies.randomBytes ?? defaultRandomBytes)(3);
 
   return {
+    // This readable reference is for customer communication, not identity or authorization.
     id: `HK-${formatDate(now)}-${formatToken(bytes)}`,
     createdAt: now.toISOString(),
     contact: { ...input.contact },

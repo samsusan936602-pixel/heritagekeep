@@ -42,6 +42,7 @@ describe("createCompletedOrder", () => {
     );
 
     expect(order.id).toBe("HK-20260814-ABCDEF");
+    expect(order.id).toMatch(/^HK-\d{8}-[0-9A-F]{6}$/);
     expect(order.createdAt).toBe("2026-08-14T23:59:58.000Z");
     expect(order.lines).toEqual(lines);
   });

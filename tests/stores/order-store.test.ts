@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useOrderStore } from "@/lib/order-store";
 import type { CompletedOrder } from "@/lib/commerce/types";
@@ -34,7 +34,7 @@ const completedOrder: CompletedOrder = {
 
 describe("order store", () => {
   beforeEach(() => {
-    useOrderStore.setState({ latestOrder: null });
+    useOrderStore.setState({ latestOrder: null, hasHydrated: false });
     useOrderStore.persist.clearStorage();
   });
 
@@ -52,12 +52,59 @@ describe("order store", () => {
   });
 
   it("never serializes a full card number or security code", () => {
-    useOrderStore.getState().setLatestOrder(completedOrder);
+    const unsafeOrder = structuredClone(completedOrder) as CompletedOrder & {
+      token: string;
+      payment: CompletedOrder["payment"] & {
+        cardNumber: string;
+        securityCode: string;
+      };
+    };
+    unsafeOrder.token = "private-token";
+    unsafeOrder.payment.cardNumber = "4242424242424242";
+    unsafeOrder.payment.securityCode = "123";
+
+    useOrderStore.getState().setLatestOrder(unsafeOrder);
 
     const serialized = localStorage.getItem("heritagekeep-latest-order") ?? "";
+    const storedOrder = useOrderStore.getState().latestOrder;
+    expect(storedOrder).toEqual(completedOrder);
+    expect(storedOrder).not.toBe(unsafeOrder);
+    expect(storedOrder?.payment).not.toBe(unsafeOrder.payment);
+    expect(storedOrder?.lines).not.toBe(unsafeOrder.lines);
     expect(serialized).not.toContain("4242424242424242");
+    expect(JSON.stringify(storedOrder)).not.toContain("4242424242424242");
     expect(serialized).not.toContain("securityCode");
+    expect(JSON.stringify(storedOrder)).not.toContain("securityCode");
+    expect(serialized).not.toContain("private-token");
     expect(serialized).not.toContain('"cvv"');
+
+    unsafeOrder.payment.last4 = "9999";
+    unsafeOrder.lines[0].title = "Mutated title";
+    unsafeOrder.totals.total = -1;
+
+    expect(useOrderStore.getState().latestOrder).toEqual(completedOrder);
+  });
+
+  it("does not hydrate until the explicit browser boundary is called", async () => {
+    localStorage.setItem(
+      "heritagekeep-latest-order",
+      JSON.stringify({ state: { latestOrder: completedOrder }, version: 0 }),
+    );
+    vi.resetModules();
+    const freshModule = await import("@/lib/order-store");
+
+    expect(freshModule.useOrderStore.persist.getOptions().skipHydration).toBe(true);
+    expect(freshModule.useOrderStore.getState()).toMatchObject({
+      latestOrder: null,
+      hasHydrated: false,
+    });
+
+    await freshModule.hydrateOrderStore();
+
+    expect(freshModule.useOrderStore.getState()).toMatchObject({
+      latestOrder: completedOrder,
+      hasHydrated: true,
+    });
   });
 
   it("clears the latest completed order", () => {
