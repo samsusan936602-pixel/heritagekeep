@@ -25,6 +25,10 @@ pnpm-debug.log*
 # Test coverage
 coverage/
 
+# Local visual QA artifacts
+output/
+.playwright-cli/
+
 # TypeScript
 *.tsbuildinfo
 

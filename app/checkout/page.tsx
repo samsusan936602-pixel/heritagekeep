@@ -85,7 +85,7 @@ export default function CheckoutPage() {
                     <h2 className="font-display text-xl font-bold text-walnut mb-4">Contact Information</h2>
                     <div>
                       <label className="text-sm font-medium text-espresso block mb-1">Email Address</label>
-                      <input type="email" required value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} className="input-field" placeholder="you@example.com" />
+                      <input type="email" required value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} className="input-field" placeholder="Email address" />
                     </div>
                     <div>
                       <label className="text-sm font-medium text-espresso block mb-1">Phone Number</label>

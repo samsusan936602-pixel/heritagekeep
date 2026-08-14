@@ -11,12 +11,12 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const product = products.find((p) => p.slug === slug);
-  if (!product) return { title: "Product Not Found" };
+  if (!product) return { title: `Product Not Found — ${siteConfig.name}` };
   return {
     title: `${product.title} — ${siteConfig.name}`,
     description: product.description.slice(0, 160),
     openGraph: {
-      title: product.title,
+      title: `${product.title} — ${siteConfig.name}`,
       description: product.description.slice(0, 160),
       images: product.images.slice(0, 1),
     },

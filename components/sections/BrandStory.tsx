@@ -15,7 +15,7 @@ export default function BrandStory() {
               className="aspect-[4/3] rounded-2xl bg-cover bg-center"
               style={{
                 backgroundImage:
-                  "url(https://images.unsplash.com/photo-1599839575945-a9e5af0c3fa5?w=800&q=80)",
+                  "url(/images/heritagekeep-brand-story-conservation.png)",
               }}
             />
             <div className="absolute -bottom-6 -right-6 bg-gold text-paper p-6 rounded-xl shadow-xl hidden md:block">

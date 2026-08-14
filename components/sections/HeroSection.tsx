@@ -10,10 +10,9 @@ export default function HeroSection() {
       {/* Background */}
       <div className="absolute inset-0">
         <div
-          className="absolute inset-0 bg-cover bg-center"
+          className="absolute inset-0 bg-cover bg-[position:30%_center] sm:bg-[position:40%_center] md:bg-center"
           style={{
-            backgroundImage:
-              "url(https://images.unsplash.com/photo-1568667256549-094345857637?w=1920&q=80)",
+            backgroundImage: "url(/images/heritagekeep-hero-archive-worktable.png)",
           }}
         />
         <div className="absolute inset-0 hero-overlay" />
@@ -58,10 +57,10 @@ export default function HeroSection() {
           transition={{ duration: 0.8, delay: 0.8 }}
           className="flex flex-col sm:flex-row gap-4 justify-center mt-10"
         >
-          <Link href="/shop" className="btn-primary">
+          <Link href="/shop" className="btn-primary hero-primary">
             Shop Collection <ArrowRight size={18} />
           </Link>
-          <Link href="/about" className="btn-secondary border-paper text-paper hover:bg-paper hover:text-walnut">
+          <Link href="/about" className="btn-secondary hero-secondary">
             Our Story
           </Link>
         </motion.div>
