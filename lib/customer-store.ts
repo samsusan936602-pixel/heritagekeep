@@ -1,7 +1,7 @@
 "use client";
 
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist } from "zustand/middleware";
 
 import type { CustomerSession } from "./commerce/types";
 
@@ -27,6 +27,32 @@ function sanitizeCustomer(customer: CustomerSession | null): CustomerSession | n
 }
 
 let lastHydrationError: string | null = null;
+let suppressStorageWrite = false;
+const customerStorage = createJSONStorage<Pick<CustomerState, "customer">>(
+  () => localStorage,
+);
+const hydrationSafeStorage = customerStorage
+  ? {
+      getItem: customerStorage.getItem,
+      removeItem: customerStorage.removeItem,
+      setItem: (
+        name: string,
+        value: { state: Pick<CustomerState, "customer">; version?: number },
+      ) => {
+        if (suppressStorageWrite) return;
+        return customerStorage.setItem(name, value);
+      },
+    }
+  : undefined;
+
+function setHasHydrated(hasHydrated: boolean): void {
+  suppressStorageWrite = true;
+  try {
+    useCustomerStore.setState({ hasHydrated });
+  } finally {
+    suppressStorageWrite = false;
+  }
+}
 
 export const useCustomerStore = create<CustomerState>()(
   persist(
@@ -48,13 +74,14 @@ export const useCustomerStore = create<CustomerState>()(
     }),
     {
       name: "heritagekeep-customer",
+      storage: hydrationSafeStorage,
       skipHydration: true,
       partialize: (state) => ({ customer: sanitizeCustomer(state.customer) }),
       merge: (persistedState, currentState) => {
-        const persisted = persistedState as Partial<CustomerState>;
+        const persisted = persistedState as Partial<CustomerState> | undefined;
         return {
           ...currentState,
-          customer: sanitizeCustomer(persisted.customer ?? null),
+          customer: sanitizeCustomer(persisted?.customer ?? null),
         };
       },
       onRehydrateStorage: () => (_state, error) => {
@@ -64,7 +91,7 @@ export const useCustomerStore = create<CustomerState>()(
         }
 
         lastHydrationError = null;
-        useCustomerStore.setState({ hasHydrated: true });
+        setHasHydrated(true);
       },
     },
   ),
@@ -73,7 +100,7 @@ export const useCustomerStore = create<CustomerState>()(
 export async function hydrateCustomerStore(): Promise<void> {
   if (typeof window === "undefined") return;
 
-  useCustomerStore.getState().hasHydrated = false;
+  setHasHydrated(false);
   lastHydrationError = null;
   await useCustomerStore.persist.rehydrate();
 

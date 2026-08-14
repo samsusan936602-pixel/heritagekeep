@@ -1,7 +1,7 @@
 "use client";
 
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist } from "zustand/middleware";
 
 import type { CompletedOrder } from "./commerce/types";
 
@@ -58,6 +58,32 @@ function sanitizeCompletedOrder(order: CompletedOrder | null): CompletedOrder | 
 }
 
 let lastHydrationError: string | null = null;
+let suppressStorageWrite = false;
+const orderStorage = createJSONStorage<Pick<OrderState, "latestOrder">>(
+  () => localStorage,
+);
+const hydrationSafeStorage = orderStorage
+  ? {
+      getItem: orderStorage.getItem,
+      removeItem: orderStorage.removeItem,
+      setItem: (
+        name: string,
+        value: { state: Pick<OrderState, "latestOrder">; version?: number },
+      ) => {
+        if (suppressStorageWrite) return;
+        return orderStorage.setItem(name, value);
+      },
+    }
+  : undefined;
+
+function setHasHydrated(hasHydrated: boolean): void {
+  suppressStorageWrite = true;
+  try {
+    useOrderStore.setState({ hasHydrated });
+  } finally {
+    suppressStorageWrite = false;
+  }
+}
 
 export const useOrderStore = create<OrderState>()(
   persist(
@@ -70,15 +96,16 @@ export const useOrderStore = create<OrderState>()(
     }),
     {
       name: "heritagekeep-latest-order",
+      storage: hydrationSafeStorage,
       skipHydration: true,
       partialize: (state) => ({
         latestOrder: sanitizeCompletedOrder(state.latestOrder),
       }),
       merge: (persistedState, currentState) => {
-        const persisted = persistedState as Partial<OrderState>;
+        const persisted = persistedState as Partial<OrderState> | undefined;
         return {
           ...currentState,
-          latestOrder: sanitizeCompletedOrder(persisted.latestOrder ?? null),
+          latestOrder: sanitizeCompletedOrder(persisted?.latestOrder ?? null),
         };
       },
       onRehydrateStorage: () => (_state, error) => {
@@ -88,7 +115,7 @@ export const useOrderStore = create<OrderState>()(
         }
 
         lastHydrationError = null;
-        useOrderStore.setState({ hasHydrated: true });
+        setHasHydrated(true);
       },
     },
   ),
@@ -97,7 +124,7 @@ export const useOrderStore = create<OrderState>()(
 export async function hydrateOrderStore(): Promise<void> {
   if (typeof window === "undefined") return;
 
-  useOrderStore.getState().hasHydrated = false;
+  setHasHydrated(false);
   lastHydrationError = null;
   await useOrderStore.persist.rehydrate();
 

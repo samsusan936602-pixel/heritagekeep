@@ -84,6 +84,44 @@ describe("customer store", () => {
     });
   });
 
+  it("hydrates successfully when the production state snapshot is immutable", async () => {
+    vi.resetModules();
+    const freshModule = await import("@/lib/customer-store");
+    const storageKey = "test-frozen-customer";
+    freshModule.useCustomerStore.persist.setOptions({ name: storageKey });
+    localStorage.setItem(
+      storageKey,
+      JSON.stringify({
+        state: { customer: { name: "Frozen Keeper", email: "frozen@example.com" } },
+        version: 0,
+      }),
+    );
+    Object.freeze(freshModule.useCustomerStore.getState());
+
+    await expect(freshModule.hydrateCustomerStore()).resolves.toBeUndefined();
+
+    expect(freshModule.useCustomerStore.getState()).toMatchObject({
+      customer: { name: "Frozen Keeper", email: "frozen@example.com" },
+      hasHydrated: true,
+    });
+  });
+
+  it("treats a missing persisted customer as an empty hydrated session", async () => {
+    vi.resetModules();
+    const freshModule = await import("@/lib/customer-store");
+    const storageKey = "test-missing-customer";
+    freshModule.useCustomerStore.persist.setOptions({ name: storageKey });
+    localStorage.removeItem(storageKey);
+
+    await expect(freshModule.hydrateCustomerStore()).resolves.toBeUndefined();
+
+    expect(freshModule.useCustomerStore.getState()).toMatchObject({
+      customer: null,
+      hasHydrated: true,
+    });
+    expect(localStorage.getItem(storageKey)).toBeNull();
+  });
+
   it("reports corrupted persisted data and can retry hydration", async () => {
     vi.resetModules();
     const freshModule = await import("@/lib/customer-store");

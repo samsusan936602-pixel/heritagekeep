@@ -110,6 +110,41 @@ describe("order store", () => {
     });
   });
 
+  it("hydrates successfully when the production state snapshot is immutable", async () => {
+    vi.resetModules();
+    const freshModule = await import("@/lib/order-store");
+    const storageKey = "test-frozen-order";
+    freshModule.useOrderStore.persist.setOptions({ name: storageKey });
+    localStorage.setItem(
+      storageKey,
+      JSON.stringify({ state: { latestOrder: completedOrder }, version: 0 }),
+    );
+    Object.freeze(freshModule.useOrderStore.getState());
+
+    await expect(freshModule.hydrateOrderStore()).resolves.toBeUndefined();
+
+    expect(freshModule.useOrderStore.getState()).toMatchObject({
+      latestOrder: completedOrder,
+      hasHydrated: true,
+    });
+  });
+
+  it("treats a missing persisted order as an empty hydrated store", async () => {
+    vi.resetModules();
+    const freshModule = await import("@/lib/order-store");
+    const storageKey = "test-missing-order";
+    freshModule.useOrderStore.persist.setOptions({ name: storageKey });
+    localStorage.removeItem(storageKey);
+
+    await expect(freshModule.hydrateOrderStore()).resolves.toBeUndefined();
+
+    expect(freshModule.useOrderStore.getState()).toMatchObject({
+      latestOrder: null,
+      hasHydrated: true,
+    });
+    expect(localStorage.getItem(storageKey)).toBeNull();
+  });
+
   it("reports corrupted persisted data and can retry with sanitized hydration", async () => {
     vi.resetModules();
     const freshModule = await import("@/lib/order-store");
