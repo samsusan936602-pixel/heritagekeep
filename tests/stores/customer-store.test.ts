@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useCustomerStore } from "@/lib/customer-store";
 
@@ -10,6 +10,10 @@ describe("customer store", () => {
     });
     useCustomerStore.persist.clearStorage();
     sessionStorage.clear();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it("starts signed out", () => {
@@ -73,6 +77,53 @@ describe("customer store", () => {
       "remembered@example.com",
     );
     expect(sessionStorage.getItem("heritagekeep-customer-session")).toBeNull();
+  });
+
+  it("replaces a remembered customer with a tab-only customer without reviving the old one", async () => {
+    useCustomerStore.getState().signIn("remembered-a@example.com", true);
+
+    useCustomerStore.getState().signIn("session-b@example.com", false);
+
+    expect(useCustomerStore.getState().customer).toEqual({
+      name: "session-b",
+      email: "session-b@example.com",
+    });
+    expect(localStorage.getItem("heritagekeep-customer")).toBeNull();
+    expect(sessionStorage.getItem("heritagekeep-customer-session")).toContain(
+      "session-b@example.com",
+    );
+
+    sessionStorage.clear();
+    vi.resetModules();
+    const freshModule = await import("@/lib/customer-store");
+    await freshModule.hydrateCustomerStore();
+    expect(freshModule.useCustomerStore.getState().customer).toBeNull();
+  });
+
+  it("keeps the remembered customer when switching to a tab session cannot delete it", () => {
+    useCustomerStore.getState().signIn("remembered-a@example.com", true);
+    const persistedBefore = localStorage.getItem("heritagekeep-customer");
+    const originalRemoveItem = Storage.prototype.removeItem;
+    const removeSpy = vi
+      .spyOn(Storage.prototype, "removeItem")
+      .mockImplementation(function (this: Storage, key: string) {
+        if (this === localStorage && key === "heritagekeep-customer") {
+          throw new Error("storage unavailable");
+        }
+        return originalRemoveItem.call(this, key);
+      });
+
+    expect(() =>
+      useCustomerStore.getState().signIn("session-b@example.com", false),
+    ).toThrow("Unable to start this sign-in session.");
+    expect(useCustomerStore.getState().customer).toEqual({
+      name: "remembered-a",
+      email: "remembered-a@example.com",
+    });
+    expect(localStorage.getItem("heritagekeep-customer")).toBe(persistedBefore);
+    expect(sessionStorage.getItem("heritagekeep-customer-session")).toBeNull();
+
+    removeSpy.mockRestore();
   });
 
   it("trims customer fields and lower-cases email addresses", () => {

@@ -72,15 +72,41 @@ function clearSessionCustomer(): void {
   sessionStorage.removeItem(SIGNED_OUT_KEY);
 }
 
+function customerStorageKey(): string {
+  return useCustomerStore.persist.getOptions().name ?? CUSTOMER_STORAGE_KEY;
+}
+
+function startSessionCustomer(customer: CustomerSession): void {
+  const storageKey = customerStorageKey();
+  let rememberedCustomer: string | null | undefined;
+
+  try {
+    rememberedCustomer = localStorage.getItem(storageKey);
+    localStorage.removeItem(storageKey);
+    sessionStorage.setItem(SESSION_CUSTOMER_KEY, JSON.stringify(customer));
+    sessionStorage.removeItem(SIGNED_OUT_KEY);
+  } catch {
+    try {
+      sessionStorage.removeItem(SESSION_CUSTOMER_KEY);
+      if (rememberedCustomer !== undefined && rememberedCustomer !== null) {
+        localStorage.setItem(storageKey, rememberedCustomer);
+      }
+    } catch {
+      // Preserve the original transition failure; no new customer reaches memory.
+    }
+    throw new Error("Unable to start this sign-in session.");
+  }
+
+  setCustomerWithoutPersistence(customer);
+}
+
 function signOutCustomer(): void {
   setCustomerWithoutPersistence(null);
 
   try {
     sessionStorage.setItem(SIGNED_OUT_KEY, "1");
     sessionStorage.removeItem(SESSION_CUSTOMER_KEY);
-    localStorage.removeItem(
-      useCustomerStore.persist.getOptions().name ?? CUSTOMER_STORAGE_KEY,
-    );
+    localStorage.removeItem(customerStorageKey());
     sessionStorage.removeItem(SIGNED_OUT_KEY);
   } catch {
     throw new Error("Unable to finish signing out.");
@@ -105,9 +131,7 @@ export const useCustomerStore = create<CustomerState>()(
           return;
         }
 
-        sessionStorage.setItem(SESSION_CUSTOMER_KEY, JSON.stringify(customer));
-        sessionStorage.removeItem(SIGNED_OUT_KEY);
-        setCustomerWithoutPersistence(customer);
+        startSessionCustomer(customer);
       },
       register: (name, email) => {
         clearSessionCustomer();
