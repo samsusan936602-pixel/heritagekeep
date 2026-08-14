@@ -18,18 +18,18 @@ type PaymentIconsProps = {
 
 type PaymentBrand = {
   name: string;
-  color: string;
+  colorClass: string;
   Icon: IconType;
 };
 
 const paymentBrands: PaymentBrand[] = [
-  { name: "Visa", color: "#1A1F71", Icon: SiVisa },
-  { name: "Mastercard", color: "#EB001B", Icon: SiMastercard },
-  { name: "American Express", color: "#2E77BC", Icon: SiAmericanexpress },
-  { name: "PayPal", color: "#003087", Icon: SiPaypal },
-  { name: "Apple Pay", color: "#000000", Icon: SiApplepay },
-  { name: "Google Pay", color: "#4285F4", Icon: SiGooglepay },
-  { name: "Discover", color: "#FF6000", Icon: SiDiscover },
+  { name: "Visa", colorClass: "text-[#1A1F71]", Icon: SiVisa },
+  { name: "Mastercard", colorClass: "text-[#EB001B]", Icon: SiMastercard },
+  { name: "American Express", colorClass: "text-[#2E77BC]", Icon: SiAmericanexpress },
+  { name: "PayPal", colorClass: "text-[#003087]", Icon: SiPaypal },
+  { name: "Apple Pay", colorClass: "text-[#000000]", Icon: SiApplepay },
+  { name: "Google Pay", colorClass: "text-[#4285F4]", Icon: SiGooglepay },
+  { name: "Discover", colorClass: "text-[#FF6000]", Icon: SiDiscover },
 ];
 
 export default function PaymentIcons({
@@ -52,13 +52,12 @@ export default function PaymentIcons({
         className,
       )}
     >
-      {paymentBrands.map(({ name, color, Icon }) => (
+      {paymentBrands.map(({ name, colorClass, Icon }) => (
         <div key={name} className={cardClassName}>
           <Icon
             role="img"
             aria-label={name}
-            color={color}
-            className={isCheckout ? "h-6 w-10" : "h-5 w-8"}
+            className={cn(isCheckout ? "h-6 w-10" : "h-5 w-8", colorClass)}
           />
         </div>
       ))}
