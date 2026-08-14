@@ -70,7 +70,7 @@ export default function Footer() {
         <div className="mt-10 pt-8 border-t border-paper/10">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <p className="text-xs text-paper/50">
-              &copy; {new Date().getFullYear()} {companyInfo.dbaName}. {companyInfo.legalName}. All rights reserved.
+              &copy; {new Date().getFullYear()} {companyInfo.legalName}. All rights reserved.
             </p>
             <PaymentIcons />
           </div>

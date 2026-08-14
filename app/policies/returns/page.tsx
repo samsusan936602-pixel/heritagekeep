@@ -53,7 +53,7 @@ export default function ReturnsPolicyPage() {
           <p className="mb-4">For any return-related questions, please contact us:</p>
           <p className="mb-1">{companyInfo.dbaName}</p>
           <p className="mb-1">Email: {companyInfo.email}</p>
-          <p className="mb-1">Phone: {companyInfo.phone}</p>
+          {companyInfo.phone ? <p className="mb-1">Phone: {companyInfo.phone}</p> : null}
           <p>{companyInfo.address}</p>
         </div>
       </div>

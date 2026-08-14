@@ -34,11 +34,13 @@ export default function ContactContent() {
               <h3 className="font-display text-lg font-semibold text-walnut">Email</h3>
               <p className="text-sm text-warm-gray">{siteConfig.email}</p>
             </div>
-            <div className="bg-parchment/50 rounded-xl p-6">
-              <Phone size={24} className="text-gold mb-2" />
-              <h3 className="font-display text-lg font-semibold text-walnut">Phone</h3>
-              <p className="text-sm text-warm-gray">{siteConfig.phone}</p>
-            </div>
+            {siteConfig.phone ? (
+              <div className="bg-parchment/50 rounded-xl p-6">
+                <Phone size={24} className="text-gold mb-2" />
+                <h3 className="font-display text-lg font-semibold text-walnut">Phone</h3>
+                <p className="text-sm text-warm-gray">{siteConfig.phone}</p>
+              </div>
+            ) : null}
             <div className="bg-parchment/50 rounded-xl p-6">
               <MapPin size={24} className="text-gold mb-2" />
               <h3 className="font-display text-lg font-semibold text-walnut">Address</h3>

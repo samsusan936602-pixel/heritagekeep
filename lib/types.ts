@@ -45,7 +45,7 @@ export interface SiteConfig {
   description: string;
   url: string;
   email: string;
-  phone: string;
+  phone: string | null;
   address: string;
   freeShippingThreshold: number;
   categories: ProductCategory[];

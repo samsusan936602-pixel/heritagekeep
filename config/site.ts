@@ -7,8 +7,8 @@ export const siteConfig: SiteConfig = {
     "Premium archival supplies for preserving family history. Acid-free boxes, photo storage, document sleeves, heirloom storage, and family history journals.",
   url: "https://heritagekeep.com",
   email: "support@heritagekeep.com",
-  phone: "[PHONE]",
-  address: "[ADDRESS]",
+  phone: null,
+  address: "Delaware, United States",
   freeShippingThreshold: 75,
   categories: [
     {
@@ -70,10 +70,10 @@ export const siteConfig: SiteConfig = {
 };
 
 export const companyInfo = {
-  legalName: "[COMPANY_NAME]",
+  legalName: "HeritageKeep",
   dbaName: "HeritageKeep",
-  address: "[ADDRESS]",
-  phone: "[PHONE]",
+  address: "Delaware, United States",
+  phone: null,
   email: "support@heritagekeep.com",
   state: "Delaware",
   country: "United States",

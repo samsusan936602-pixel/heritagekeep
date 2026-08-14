@@ -49,7 +49,7 @@ export default function Prop65Page() {
           <h2 className="font-display text-2xl font-semibold text-walnut mt-8 mb-3">Contact Us</h2>
           <p className="mb-1">{companyInfo.dbaName}</p>
           <p className="mb-1">Email: {companyInfo.email}</p>
-          <p className="mb-1">Phone: {companyInfo.phone}</p>
+          {companyInfo.phone ? <p className="mb-1">Phone: {companyInfo.phone}</p> : null}
           <p>{companyInfo.address}</p>
         </div>
       </div>

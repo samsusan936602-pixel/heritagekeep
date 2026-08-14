@@ -55,7 +55,7 @@ export default function AccessibilityPage() {
           <p className="mb-4">We welcome your feedback on the accessibility of our website. If you encounter any accessibility barriers or have suggestions for improvement, please contact us:</p>
           <ul className="list-none pl-0 space-y-1 mb-4">
             <li>Email: {companyInfo.email}</li>
-            <li>Phone: {companyInfo.phone}</li>
+            {companyInfo.phone ? <li>Phone: {companyInfo.phone}</li> : null}
             <li>Use the subject line "Accessibility Feedback"</li>
           </ul>
           <p className="mb-4">We aim to respond to accessibility feedback within 2 business days.</p>
@@ -66,7 +66,7 @@ export default function AccessibilityPage() {
           <h2 className="font-display text-2xl font-semibold text-walnut mt-8 mb-3">Contact Us</h2>
           <p className="mb-1">{companyInfo.dbaName}</p>
           <p className="mb-1">Email: {companyInfo.email}</p>
-          <p className="mb-1">Phone: {companyInfo.phone}</p>
+          {companyInfo.phone ? <p className="mb-1">Phone: {companyInfo.phone}</p> : null}
           <p>{companyInfo.address}</p>
         </div>
       </div>
