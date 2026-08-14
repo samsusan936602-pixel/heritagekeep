@@ -102,6 +102,23 @@ describe("header account entry", () => {
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   });
 
+  it("closes and returns focus when Shift+Tab leaves the only menu item", async () => {
+    const user = userEvent.setup();
+    useCustomerStore.setState({
+      customer: { name: "Avery Keeper", email: "avery@example.com" },
+      hasHydrated: true,
+    });
+    render(<Header />);
+    const trigger = screen.getByRole("button", { name: /account for avery keeper/i });
+    await user.click(trigger);
+    expect(screen.getByRole("menuitem", { name: /sign out/i })).toHaveFocus();
+
+    await user.tab({ shift: true });
+
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+  });
+
   it("uses a compact 320px layout while preserving account and cart actions", async () => {
     render(<Header />);
 

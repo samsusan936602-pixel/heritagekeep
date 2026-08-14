@@ -29,6 +29,7 @@ export default function LoginPage() {
   const submissionRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
+    mountedRef.current = true;
     return () => {
       mountedRef.current = false;
       submissionRef.current?.abort();
@@ -61,6 +62,7 @@ export default function LoginPage() {
     const controller = new AbortController();
     submissionRef.current = controller;
     setPending(true);
+    let navigationStarted = false;
     try {
       const committed = await runCustomerSubmission({
         signal: controller.signal,
@@ -69,13 +71,23 @@ export default function LoginPage() {
       });
       if (committed && mountedRef.current && !controller.signal.aborted) {
         router.push(getSafeReturnTo(window.location.search));
+        navigationStarted = true;
       }
     } catch {
+      try {
+        signOut();
+      } catch {
+        // Persisted state setters update memory before storage, so sign-out can still roll back.
+      }
       if (mountedRef.current) {
         setErrors({ submit: "We could not sign you in. Please try again." });
       }
     } finally {
-      if (mountedRef.current && submissionRef.current === controller) {
+      if (
+        !navigationStarted &&
+        mountedRef.current &&
+        submissionRef.current === controller
+      ) {
         submissionRef.current = null;
         setPending(false);
       }

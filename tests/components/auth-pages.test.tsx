@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import LoginPage from "@/app/auth/login/page";
@@ -176,6 +177,51 @@ describe("account pages", () => {
     expect(push).toHaveBeenCalledTimes(1);
   });
 
+  it("keeps login submission locked after navigation starts", async () => {
+    vi.useFakeTimers();
+    const signIn = vi.fn(originalActions.signIn);
+    useCustomerStore.setState({ signIn });
+    push.mockReturnValueOnce(new Promise(() => undefined));
+    render(<LoginPage />);
+    fireEvent.change(screen.getByLabelText(/email address/i), {
+      target: { value: "keeper@example.com" },
+    });
+    fireEvent.change(screen.getByLabelText(/^password$/i), {
+      target: { value: "archival-care" },
+    });
+    const form = screen.getByRole("button", { name: /^sign in$/i }).closest("form")!;
+
+    fireEvent.submit(form);
+    await act(async () => vi.runAllTimersAsync());
+    expect(screen.getByRole("status")).toHaveTextContent(/signing in/i);
+
+    fireEvent.submit(form);
+    await act(async () => vi.runAllTimersAsync());
+    expect(signIn).toHaveBeenCalledTimes(1);
+    expect(push).toHaveBeenCalledTimes(1);
+  });
+
+  it("submits login after StrictMode replays the mount effect", async () => {
+    vi.useFakeTimers();
+    render(
+      <StrictMode>
+        <LoginPage />
+      </StrictMode>,
+    );
+    fireEvent.change(screen.getByLabelText(/email address/i), {
+      target: { value: "keeper@example.com" },
+    });
+    fireEvent.change(screen.getByLabelText(/^password$/i), {
+      target: { value: "archival-care" },
+    });
+    fireEvent.submit(screen.getByRole("button", { name: /^sign in$/i }).closest("form")!);
+
+    await act(async () => vi.runAllTimersAsync());
+
+    expect(push).toHaveBeenCalledWith("/");
+    expect(screen.getByRole("status")).toHaveTextContent(/signing in/i);
+  });
+
   it("rolls back a login when customer persistence fails", async () => {
     vi.useFakeTimers();
     vi.spyOn(Storage.prototype, "setItem").mockImplementationOnce(() => {
@@ -195,6 +241,27 @@ describe("account pages", () => {
     expect(useCustomerStore.getState().customer).toBeNull();
     expect(screen.getByRole("alert")).toHaveTextContent(/could not sign you in/i);
     expect(push).not.toHaveBeenCalled();
+  });
+
+  it("rolls back and unlocks login when navigation throws synchronously", async () => {
+    vi.useFakeTimers();
+    push.mockImplementationOnce(() => {
+      throw new Error("navigation unavailable");
+    });
+    render(<LoginPage />);
+    fireEvent.change(screen.getByLabelText(/email address/i), {
+      target: { value: "keeper@example.com" },
+    });
+    fireEvent.change(screen.getByLabelText(/^password$/i), {
+      target: { value: "archival-care" },
+    });
+    fireEvent.submit(screen.getByRole("button", { name: /^sign in$/i }).closest("form")!);
+
+    await act(async () => vi.runAllTimersAsync());
+
+    expect(useCustomerStore.getState().customer).toBeNull();
+    expect(screen.getByRole("alert")).toHaveTextContent(/could not sign you in/i);
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
   it("reports short and mismatched registration passwords", async () => {
@@ -299,6 +366,34 @@ describe("account pages", () => {
     vi.useRealTimers();
   });
 
+  it("submits registration after StrictMode replays the mount effect", async () => {
+    vi.useFakeTimers();
+    render(
+      <StrictMode>
+        <RegisterPage />
+      </StrictMode>,
+    );
+    fireEvent.change(screen.getByLabelText(/full name/i), {
+      target: { value: "Avery Keeper" },
+    });
+    fireEvent.change(screen.getByLabelText(/email address/i), {
+      target: { value: "avery@example.com" },
+    });
+    fireEvent.change(screen.getByLabelText(/^password$/i), {
+      target: { value: "archival-care" },
+    });
+    fireEvent.change(screen.getByLabelText(/confirm password/i, { selector: "input" }), {
+      target: { value: "archival-care" },
+    });
+    fireEvent.click(screen.getByRole("checkbox", { name: /i agree/i }));
+    fireEvent.submit(screen.getByRole("button", { name: /^create account$/i }).closest("form")!);
+
+    await act(async () => vi.runAllTimersAsync());
+
+    expect(push).toHaveBeenCalledWith("/");
+    expect(screen.getByRole("status")).toHaveTextContent(/creating your account/i);
+  });
+
   it("rolls back registration when customer persistence fails", async () => {
     vi.useFakeTimers();
     vi.spyOn(Storage.prototype, "setItem").mockImplementationOnce(() => {
@@ -325,5 +420,33 @@ describe("account pages", () => {
     expect(useCustomerStore.getState().customer).toBeNull();
     expect(screen.getByRole("alert")).toHaveTextContent(/could not create your account/i);
     expect(push).not.toHaveBeenCalled();
+  });
+
+  it("rolls back and unlocks registration when navigation throws synchronously", async () => {
+    vi.useFakeTimers();
+    push.mockImplementationOnce(() => {
+      throw new Error("navigation unavailable");
+    });
+    render(<RegisterPage />);
+    fireEvent.change(screen.getByLabelText(/full name/i), {
+      target: { value: "Avery Keeper" },
+    });
+    fireEvent.change(screen.getByLabelText(/email address/i), {
+      target: { value: "avery@example.com" },
+    });
+    fireEvent.change(screen.getByLabelText(/^password$/i), {
+      target: { value: "archival-care" },
+    });
+    fireEvent.change(screen.getByLabelText(/confirm password/i, { selector: "input" }), {
+      target: { value: "archival-care" },
+    });
+    fireEvent.click(screen.getByRole("checkbox", { name: /i agree/i }));
+    fireEvent.submit(screen.getByRole("button", { name: /^create account$/i }).closest("form")!);
+
+    await act(async () => vi.runAllTimersAsync());
+
+    expect(useCustomerStore.getState().customer).toBeNull();
+    expect(screen.getByRole("alert")).toHaveTextContent(/could not create your account/i);
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 });

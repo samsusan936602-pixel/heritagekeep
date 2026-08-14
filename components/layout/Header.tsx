@@ -51,6 +51,16 @@ export default function Header() {
         event.preventDefault();
         setAccountOpen(false);
         accountTriggerRef.current?.focus();
+        return;
+      }
+
+      if (event.key === "Tab" && event.shiftKey) {
+        const firstMenuItem = menuRef.current?.querySelector<HTMLElement>("[role='menuitem']");
+        if (document.activeElement === firstMenuItem) {
+          event.preventDefault();
+          setAccountOpen(false);
+          accountTriggerRef.current?.focus();
+        }
       }
     };
     const handlePointerDown = (event: PointerEvent) => {
