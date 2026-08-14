@@ -319,6 +319,28 @@ describe("four-step checkout", () => {
     expect(useCartStore.persist.rehydrate).toHaveBeenCalledTimes(2);
   });
 
+  it("continues anonymous checkout when customer hydration fails", async () => {
+    vi.spyOn(useCustomerStore.persist, "rehydrate").mockRejectedValueOnce(
+      new Error("customer storage blocked"),
+    );
+
+    render(<CheckoutPage />);
+
+    expect(await screen.findByRole("heading", { name: "Checkout" })).toBeInTheDocument();
+    expect(screen.queryByText(/could not load your checkout/i)).not.toBeInTheDocument();
+  });
+
+  it("shows the recoverable hydration error when order hydration fails", async () => {
+    vi.spyOn(useOrderStore.persist, "rehydrate").mockRejectedValueOnce(
+      new Error("order storage blocked"),
+    );
+
+    render(<CheckoutPage />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/could not load your checkout/i);
+    expect(screen.queryByRole("heading", { name: /your cart is empty/i })).not.toBeInTheDocument();
+  });
+
   it("calculates line quantities, tax, and free-shipping thresholds in integer cents", async () => {
     const thresholdItem = { ...cartItem, quantity: 4 };
     useCartStore.setState({ items: [thresholdItem] });

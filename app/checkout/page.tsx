@@ -15,7 +15,6 @@ import { siteConfig } from "@/config/site";
 import { createCompletedOrder } from "@/lib/commerce/order";
 import { detectCardBrand, maskCard, normalizeCardNumber, passesLuhn, validateExpiry, validateSecurityCode } from "@/lib/commerce/payment";
 import type { CheckoutContact, ShippingAddress } from "@/lib/commerce/types";
-import { hydrateCustomerStore } from "@/lib/customer-store";
 import { hydrateOrderStore, useOrderStore } from "@/lib/order-store";
 import { useCartStore } from "@/lib/store";
 
@@ -98,7 +97,6 @@ export default function CheckoutPage() {
     setHydrationStatus("loading");
     try {
       await Promise.all([
-        hydrateCustomerStore(),
         hydrateOrderStore(),
         useCartStore.persist.rehydrate(),
       ]);
