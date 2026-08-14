@@ -350,6 +350,73 @@ test("localization rolls back images and product source after a swap failure", a
   }
 });
 
+test("localization rejects uncovered local product paths before publishing", async () => {
+  const temporaryRoot = await mkdtemp(path.join(os.tmpdir(), "hk-localize-contract-"));
+  const productSourcePath = path.join(temporaryRoot, "products.ts");
+  const productImageDirectory = path.join(temporaryRoot, "products");
+  const remote = "https://cdn.shopify.com/x/Photo.jpg?v=1";
+  const originalSource = [
+    "export const products = [{",
+    '  images: ["/images/products/old.jpg", "/images/products/uncovered.jpg"],',
+    "}];",
+    "",
+  ].join("\n");
+  const oldManifest = [
+    {
+      source: remote,
+      localPath: "/images/products/old.jpg",
+      bytes: completeJpegBody.length,
+      contentType: "image/jpeg",
+    },
+  ];
+
+  try {
+    await mkdir(productImageDirectory, { recursive: true });
+    await writeFile(productSourcePath, originalSource);
+    await writeFile(path.join(productImageDirectory, "old.jpg"), completeJpegBody);
+    await writeFile(
+      path.join(productImageDirectory, "uncovered.jpg"),
+      completeJpegBody,
+    );
+    await writeFile(
+      path.join(productImageDirectory, "manifest.json"),
+      JSON.stringify(oldManifest),
+    );
+
+    await assert.rejects(
+      localizer.localizeProductImages({
+        productSourcePath,
+        productImageDirectory,
+        expectedImageCount: 1,
+        fetchImpl: async () =>
+          new Response(completeJpegBody, {
+            status: 200,
+            headers: { "content-type": "image/jpeg" },
+          }),
+      }),
+      /rewritten product image references do not match the new manifest/i,
+    );
+
+    assert.equal(await readFile(productSourcePath, "utf8"), originalSource);
+    assert.deepEqual(
+      JSON.parse(
+        await readFile(path.join(productImageDirectory, "manifest.json"), "utf8"),
+      ),
+      oldManifest,
+    );
+    assert.deepEqual(
+      (await readdir(productImageDirectory)).sort(),
+      ["manifest.json", "old.jpg", "uncovered.jpg"],
+    );
+    assert.deepEqual(
+      (await readdir(temporaryRoot)).sort(),
+      ["products", "products.ts"],
+    );
+  } finally {
+    await rm(temporaryRoot, { recursive: true, force: true });
+  }
+});
+
 test("rewriteProductSource replaces only complete mapped Shopify URL values", () => {
   const versionedUrl = `${shopifyUrl}&width=800`;
   const source = [

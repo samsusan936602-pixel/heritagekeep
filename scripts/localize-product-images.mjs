@@ -15,6 +15,11 @@ import {
   localFileName,
   rewriteProductSource,
 } from "./product-image-utils.mjs";
+import {
+  extractImageReferences,
+  isSafeProductImageReference,
+  productImagePathSetsMatch,
+} from "./verify-product-images.mjs";
 
 const scriptPath = fileURLToPath(import.meta.url);
 const repositoryRoot = path.resolve(path.dirname(scriptPath), "..");
@@ -183,6 +188,20 @@ function rewriteExistingLocalPaths(source, existingManifest, newManifest) {
   });
 }
 
+function validateRewrittenProductImages(source, manifest) {
+  const references = extractImageReferences(source);
+  const manifestPaths = manifest.map((entry) => entry?.localPath);
+  const allPathsAreSafe =
+    references.every(isSafeProductImageReference) &&
+    manifestPaths.every(isSafeProductImageReference);
+
+  if (!allPathsAreSafe || !productImagePathSetsMatch(references, manifest)) {
+    throw new Error(
+      "Rewritten product image references do not match the new manifest",
+    );
+  }
+}
+
 export async function publishLocalizedImages({
   stagingDirectory,
   productImageDirectory,
@@ -305,6 +324,7 @@ export async function localizeProductImages({
     if (extractRemoteImageUrls(rewritten).length !== 0) {
       throw new Error("Product source rewrite left remote Shopify image URLs");
     }
+    validateRewrittenProductImages(rewritten, manifest);
 
     await publishLocalizedImages({
       stagingDirectory,
