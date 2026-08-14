@@ -37,7 +37,6 @@ describe("order store", () => {
     useOrderStore.setState({
       latestOrder: null,
       hasHydrated: false,
-      hydrationError: null,
     });
     useOrderStore.persist.clearStorage();
   });
@@ -101,7 +100,6 @@ describe("order store", () => {
     expect(freshModule.useOrderStore.getState()).toMatchObject({
       latestOrder: null,
       hasHydrated: false,
-      hydrationError: null,
     });
 
     await freshModule.hydrateOrderStore();
@@ -109,7 +107,6 @@ describe("order store", () => {
     expect(freshModule.useOrderStore.getState()).toMatchObject({
       latestOrder: completedOrder,
       hasHydrated: true,
-      hydrationError: null,
     });
   });
 
@@ -123,10 +120,10 @@ describe("order store", () => {
     await expect(freshModule.hydrateOrderStore()).rejects.toThrow(
       "Unable to restore saved order data.",
     );
+    expect(localStorage.getItem(storageKey)).toBe("{not-json");
     expect(freshModule.useOrderStore.getState()).toMatchObject({
       latestOrder: null,
       hasHydrated: false,
-      hydrationError: "Unable to restore saved order data.",
     });
 
     const unsafePersistedOrder = structuredClone(completedOrder) as CompletedOrder & {
@@ -144,7 +141,6 @@ describe("order store", () => {
     expect(freshModule.useOrderStore.getState()).toMatchObject({
       latestOrder: completedOrder,
       hasHydrated: true,
-      hydrationError: null,
     });
     expect(JSON.stringify(freshModule.useOrderStore.getState())).not.toContain(
       "4242424242424242",

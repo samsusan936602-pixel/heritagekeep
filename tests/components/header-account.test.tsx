@@ -11,7 +11,6 @@ describe("header account entry", () => {
     useCustomerStore.setState({
       customer: null,
       hasHydrated: false,
-      hydrationError: null,
     });
     useCustomerStore.persist.clearStorage();
   });
@@ -66,7 +65,6 @@ describe("header account entry", () => {
     expect(useCustomerStore.getState()).toMatchObject({
       customer: null,
       hasHydrated: false,
-      hydrationError: "Unable to restore saved customer data.",
     });
   });
 

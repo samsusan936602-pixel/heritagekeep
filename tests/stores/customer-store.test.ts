@@ -7,7 +7,6 @@ describe("customer store", () => {
     useCustomerStore.setState({
       customer: null,
       hasHydrated: false,
-      hydrationError: null,
     });
     useCustomerStore.persist.clearStorage();
   });
@@ -75,7 +74,6 @@ describe("customer store", () => {
     expect(freshModule.useCustomerStore.getState()).toMatchObject({
       customer: null,
       hasHydrated: false,
-      hydrationError: null,
     });
 
     await freshModule.hydrateCustomerStore();
@@ -83,7 +81,6 @@ describe("customer store", () => {
     expect(freshModule.useCustomerStore.getState()).toMatchObject({
       customer: { name: "Stored Keeper", email: "stored@example.com" },
       hasHydrated: true,
-      hydrationError: null,
     });
   });
 
@@ -97,10 +94,10 @@ describe("customer store", () => {
     await expect(freshModule.hydrateCustomerStore()).rejects.toThrow(
       "Unable to restore saved customer data.",
     );
+    expect(localStorage.getItem(storageKey)).toBe("{not-json");
     expect(freshModule.useCustomerStore.getState()).toMatchObject({
       customer: null,
       hasHydrated: false,
-      hydrationError: "Unable to restore saved customer data.",
     });
 
     localStorage.setItem(
@@ -121,7 +118,6 @@ describe("customer store", () => {
     expect(freshModule.useCustomerStore.getState()).toMatchObject({
       customer: { name: "Retry Keeper", email: "retry@example.com" },
       hasHydrated: true,
-      hydrationError: null,
     });
     expect(JSON.stringify(freshModule.useCustomerStore.getState())).not.toContain(
       "must-not-hydrate",
